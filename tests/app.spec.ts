@@ -21,6 +21,17 @@ test.describe('signing in', () => {
     await page.goto(`/signin?next=${encodeURIComponent(`/join/${CODE}`)}`);
     await expect(page.getByRole('heading', { name: 'Join a retro' })).toBeVisible();
   });
+
+  for (const next of ['//example.com', '/\\example.com', '/.//example.com', 'https://example.com', 'javascript:alert(1)', '/join/%', '//']) {
+    test(`a signed-in host with a bad link (${next}) goes to My boards`, async ({ fake }) => {
+      const page = await fake.person({ name: 'Maya Torres', host: true });
+      for (const path of ['/signin', '/auth/callback']) {
+        await page.goto(`${path}?next=${encodeURIComponent(next)}`);
+        await expect(page.getByRole('heading', { name: 'My boards' })).toBeVisible();
+        expect(new URL(page.url()).pathname).toBe('/');
+      }
+    });
+  }
 });
 
 test.describe('joining', () => {

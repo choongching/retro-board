@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { isRoomCode, makeRoomCode } from '../src/lib/roomCode';
+import { safeNext } from '../src/lib/safeNext';
 import { buildExport, parseAndValidate, stripAuthorsAndVotes } from '../src/lib/retroExport';
 import { addTime, arm, begin, isExpired, pause, remaining, resume } from '../src/lib/timer';
 import type { Card } from '../src/data';
@@ -50,4 +51,11 @@ test('the timer waits for Start, then pauses, resumes and extends', () => {
   expect(remaining(addTime(resumed, 60_000, 510_000), 510_000)).toBe(290_000);
   expect(isExpired(resumed, 739_999)).toBe(false);
   expect(isExpired(resumed, 740_000)).toBe(true);
+});
+
+test('after signing in, only pages on this site are followed', () => {
+  for (const good of ['/', '/join/K7MPX-4RTWH', '/r/ABC-1234?a=1&b=/x#top']) expect(safeNext(good)).toBe(good);
+  for (const bad of [null, '', 'join', '//', '//example.com', '/\\example.com', '/\t/example.com', '/.//example.com', 'https://example.com', 'javascript:alert(1)', '/join/%']) {
+    expect(safeNext(bad)).toBe('/');
+  }
 });
