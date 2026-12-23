@@ -72,7 +72,7 @@ export function Join() {
         placeItems: 'center',
         padding: '24px 24px 80px',
       }}>
-        <div style={{ width: 420, maxWidth: '100%' }}>
+        <div style={{ width: '100%', maxWidth: 420 }}>
           <div style={{ textAlign: 'center', marginBottom: 32 }}>
             <h1 style={{ margin: 0, fontSize: 30, fontWeight: 600, letterSpacing: '-0.015em', lineHeight: 1.15 }}>
               Join a retro
