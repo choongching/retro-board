@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { authErrorMessage } from '../lib/authError';
+import { safeNext } from '../lib/safeNext';
 import { RetroWordmark } from '../components/RetroWordmark';
 
 export function AuthCallback() {
@@ -12,7 +13,7 @@ export function AuthCallback() {
   const error = errorParam || exchangeError;
 
   useEffect(() => {
-    const next = searchParams.get('next') || '/';
+    const next = safeNext(searchParams.get('next'));
     const code = searchParams.get('code');
 
     if (errorParam) return;

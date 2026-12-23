@@ -3,6 +3,9 @@
 A light changelog of notable changes. For everything else, see the [commit history](https://github.com/choongching/retro-board/commits/main).
 
 ## December 2026
+- **Broken sign-in links no longer show an error.** If a sign-in link points somewhere that isn't a page on JomRetro, you now go to My boards.
+  - _Why:_ The address in the link was used without checking it first.
+  - _UX value:_ A mangled link still gets you to your boards.
 - **The sign-in page no longer goes blank.** Opening it while already signed in now takes you straight to My boards, or to the page you were heading for.
   - _Why:_ The redirect ran too early on first load, so it was ignored and nothing was shown.
   - _UX value:_ A bookmarked sign-in page takes hosts to their boards instead of an empty screen.

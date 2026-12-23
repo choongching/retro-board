@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '../icons';
 import { RetroWordmark } from '../components/RetroWordmark';
 import { useAuth } from '../lib/auth';
+import { safeNext } from '../lib/safeNext';
 
 export function SignIn() {
   const [searchParams] = useSearchParams();
@@ -13,7 +14,7 @@ export function SignIn() {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const next = searchParams.get('next') || '/';
+  const next = safeNext(searchParams.get('next'));
 
   // Already signed in, bounce them
   if (session) return <Navigate to={next} replace />;
