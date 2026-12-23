@@ -18,6 +18,10 @@ JomRetro is a shared board for team retrospectives. Send your team a link, and e
 
 <img src="docs/images/lobby.png" width="640" alt="The lobby: six people in the room, with a Start retro button for the host">
 
+**Keep to time.** The host sets a timer that everyone can see. It turns amber in the last quarter, then red in the last minute.
+
+<img src="docs/images/timer.gif" width="600" alt="Animation, with time skipped: the host picks five minutes and presses Start, and the timer goes from green to amber to red, then reaches zero">
+
 **Try a different format.** Choose Went Well / To Improve / Action Items, Start / Stop / Continue, or Sailboat.
 
 ![The Sailboat format: notes grouped under Destination, Wind, Shark and Anchor around a drawing of a boat](docs/images/sailboat.png)
