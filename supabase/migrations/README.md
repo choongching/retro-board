@@ -6,6 +6,10 @@ Numbered SQL files applied in order. Apply manually via **Supabase Dashboard →
 
 1. `0001_init_schema.sql` — tables (profiles, boards, cards) + auto-profile trigger
 2. `0002_rls_policies.sql` — Row-Level Security policies. Apply AFTER 0001.
+3. `0003_security_revoke_handle_new_user_rpc.sql`: blocks direct calls to the sign-up trigger function
+4. `0004_relax_cards_delete.sql`: lets anyone delete cards (share-link model)
+5. `0005_boards_started_at.sql`: adds the lobby state
+6. `0006_restrict_profiles_access.sql`: stops public reads of host emails. Don't skip this one.
 
 ## Verification after applying
 
@@ -28,7 +32,7 @@ where schemaname = 'public';
 Expected:
 - 3 rows in the first query (profiles, boards, cards)
 - All 3 should have `rowsecurity = true` in the second query
-- ~10 rows in the third query (read/insert/update/delete policies across the three tables)
+- 9 rows in the third query (read/insert/update/delete policies across the three tables)
 
 ## Rolling back
 
@@ -41,4 +45,4 @@ drop table if exists public.profiles cascade;
 drop function if exists public.handle_new_user cascade;
 ```
 
-Then re-apply 0001 and 0002.
+Then re-apply every migration in order. Stopping at 0002 makes host emails publicly readable.
