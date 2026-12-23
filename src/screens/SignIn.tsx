@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '../icons';
 import { RetroWordmark } from '../components/RetroWordmark';
 import { useAuth } from '../lib/auth';
@@ -16,10 +16,7 @@ export function SignIn() {
   const next = searchParams.get('next') || '/';
 
   // Already signed in, bounce them
-  if (session) {
-    navigate(next, { replace: true });
-    return null;
-  }
+  if (session) return <Navigate to={next} replace />;
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

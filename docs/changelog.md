@@ -3,6 +3,9 @@
 A light changelog of notable changes. For everything else, see the [commit history](https://github.com/choongching/retro-board/commits/main).
 
 ## December 2026
+- **The sign-in page no longer goes blank.** Opening it while already signed in now takes you straight to My boards, or to the page you were heading for.
+  - _Why:_ The redirect ran too early on first load, so it was ignored and nothing was shown.
+  - _UX value:_ A bookmarked sign-in page takes hosts to their boards instead of an empty screen.
 - **Sailboat notes no longer cover the headings.** Notes now start below each zone's title and hint.
   - _Why:_ The hints wrap to two lines, and the notes were placed as if they took one.
   - _UX value:_ Every heading and hint is readable once a zone has notes in it.

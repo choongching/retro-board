@@ -162,7 +162,7 @@ export function Home() {
               <button className="btn" onClick={onImportClick} disabled={creating} title="Start a new retro from a JSON file">
                 <Icon name="download" /> Import JSON
               </button>
-              <button className="btn" onClick={() => onJoin()} title="Enter a 6-letter code to join an existing retro">
+              <button className="btn" onClick={() => onJoin()} title="Enter a room code to join an existing retro">
                 <Icon name="key" /> Join with code
               </button>
               <button className="btn accent" onClick={() => onCreate()} disabled={creating} aria-busy={creating} title="Pick a format and start a fresh retro">
