@@ -306,7 +306,7 @@ Migrations live in `supabase/migrations/` and have already been applied to the l
 - `boards` — `code`, `title`, `format`, `owner_id`, `last_active_at`
 - `cards` — `board_id`, `col`, `text`, `author_id`, `author_name`, `votes[]`, `created_at`
 
-Row-Level Security: all reads are public (share-link model), inserts/updates are open on `cards`, board updates and deletes are owner-only. See `supabase/migrations/0002_rls_policies.sql` and `0004_relax_cards_delete.sql` for the exact policies.
+Row-Level Security: reads on `boards` and `cards` are public (share-link model), `profiles` rows (which hold emails) are readable only by their owner, inserts/updates are open on `cards`, board updates and deletes are owner-only. See `supabase/migrations/0002_rls_policies.sql`, `0004_relax_cards_delete.sql`, and `0006_restrict_profiles_access.sql` for the exact policies.
 
 ## File map
 
@@ -333,10 +333,10 @@ src/
     BoardTopbar, BoardSurface, ColumnsSurface, Column,
     SailboatSurface, SailboatZone, StickyCard, Composer,
     PresenceCursors, PresenceStack, ProfilePill, UserMenu,
-    AuthPill, RetroWordmark, FormatGlyph,
+    RetroWordmark, FormatGlyph,
     RecapModal, IcebreakerModal
 supabase/
-  migrations/            # init schema, RLS, RPC revokes, RLS relax
+  migrations/            # init schema, RLS, RPC revokes, RLS relax, profiles lockdown
 public/
   favicon.svg            # branded blue circle (matches the wordmark dot)
   og-image.png           # 1200x630 share preview (used by OG / Twitter Card meta)
