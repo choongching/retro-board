@@ -173,6 +173,12 @@ A light changelog of notable changes. For everything else, see the [commit histo
 - **Sailboat notes no longer cover the headings.** Notes now start below each zone's title and hint.
   - _Why:_ The hints wrap to two lines, and the notes were placed as if they took one.
   - _UX value:_ Every heading and hint is readable once a zone has notes in it.
+- **Join and sign-in fit on phones.** Both pages now fit narrow screens instead of running off the edge.
+  - _Why:_ The forms had a fixed width that was wider than most phones.
+  - _UX value:_ Teammates can open an invite link and join from a phone without scrolling sideways.
+- **The app says whether it's down or you're offline.** One message explains why JomRetro isn't responding, and it clears by itself when the connection is back.
+  - _Why:_ When the service was down, people were told to check their own connection.
+  - _UX value:_ You know whether to fix your internet or wait.
 - **Room codes are checked by the database, and are harder to guess.** Boards and cards can only be reached by the host or with that board's room code (migration `0007`). New boards get longer codes, like `K7MPX-4RTWH`; existing codes and links keep working.
   - _Why:_ The code is the key to a retro, so the database should check it, not just the app.
   - _UX value:_ What your team writes stays with the people you share the link with. Joining works the same as before.
