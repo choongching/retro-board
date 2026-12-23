@@ -44,13 +44,13 @@ export function BoardTopbar({
   const titleInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    if (!titleEditing) setTitleDraft(title);
-  }, [title, titleEditing]);
-
-  useEffect(() => {
     if (titleEditing) titleInputRef.current?.select();
   }, [titleEditing]);
 
+  const startTitleEdit = () => {
+    setTitleDraft(title);
+    setTitleEditing(true);
+  };
   const commitTitle = () => {
     setTitleEditing(false);
     onTitleChange(titleDraft);
@@ -111,7 +111,7 @@ export function BoardTopbar({
             className="here"
             onMouseEnter={() => setTitleHover(true)}
             onMouseLeave={() => setTitleHover(false)}
-            onClick={() => { if (isOwner) setTitleEditing(true); }}
+            onClick={() => { if (isOwner) startTitleEdit(); }}
             title={isOwner ? 'Click to rename' : undefined}
             style={{
               display: 'flex', alignItems: 'center', gap: 6,

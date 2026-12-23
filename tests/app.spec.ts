@@ -1,20 +1,5 @@
-import { expect, test as base } from '@playwright/test';
-import type { Page } from '@playwright/test';
-import { CODE, FakeSupabase } from './fake-supabase';
-
-const test = base.extend<{ fake: FakeSupabase }>({
-  fake: async ({ browser }, provide) => {
-    await provide(new FakeSupabase(browser));
-  },
-});
-
-const note = (page: Page, text: string) => page.locator('.sticky', { hasText: text });
-
-async function addNote(page: Page, text: string) {
-  await page.getByRole('button', { name: 'Add a new note to this column' }).first().click();
-  await page.locator('.composer textarea').fill(text);
-  await page.keyboard.press('ControlOrMeta+Enter');
-}
+import { addNote, expect, note, test } from './helpers';
+import { CODE } from './fake-supabase';
 
 test.describe('signing in', () => {
   test('the page shows the form when signed out', async ({ fake }) => {

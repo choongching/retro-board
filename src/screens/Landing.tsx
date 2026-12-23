@@ -396,11 +396,10 @@ function Cursor({ persona, dismissed }: { persona: Persona; dismissed: boolean }
   }, [phase, pos, persona]);
 
   // dismissal: fly to nearest edge, stay there
-  useEffect(() => {
-    if (!dismissed || phase === 'leaving') return;
+  if (dismissed && phase !== 'leaving') {
     setPhase('leaving');
-    setPos((p) => nearestEdgePos(p));
-  }, [dismissed, phase]);
+    setPos(nearestEdgePos(pos));
+  }
 
   const duration =
     phase === 'entering' ? ENTRY_DURATION :

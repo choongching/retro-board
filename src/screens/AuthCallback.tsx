@@ -7,17 +7,15 @@ import { RetroWordmark } from '../components/RetroWordmark';
 export function AuthCallback() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
+  const errorParam = searchParams.get('error_description') || searchParams.get('error');
+  const [exchangeError, setError] = useState<string | null>(null);
+  const error = errorParam || exchangeError;
 
   useEffect(() => {
     const next = searchParams.get('next') || '/';
     const code = searchParams.get('code');
-    const errorParam = searchParams.get('error_description') || searchParams.get('error');
 
-    if (errorParam) {
-      setError(errorParam);
-      return;
-    }
+    if (errorParam) return;
 
     if (code) {
       supabase.auth.exchangeCodeForSession(code).then(({ error }) => {
@@ -38,7 +36,7 @@ export function AuthCallback() {
       else setError('No code in callback URL.');
     }, 500);
     return () => window.clearTimeout(t);
-  }, [searchParams, navigate]);
+  }, [searchParams, errorParam, navigate]);
 
   return (
     <div className="app-shell">

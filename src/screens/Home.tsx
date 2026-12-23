@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { User } from '@supabase/supabase-js';
 import { toast } from 'sonner';
 import { FORMATS } from '../data';
 import type { FormatId } from '../data';
@@ -18,9 +19,14 @@ import { relativeTime } from '../lib/time';
 import { Landing } from './Landing';
 
 export function Home() {
+  const { user } = useAuth();
+  // Anonymous visitors get the marketing landing
+  return user ? <MyBoards user={user} /> : <Landing />;
+}
+
+function MyBoards({ user }: { user: User }) {
   const [profile, setProfile] = useState<Profile | null>(loadProfile());
   const navigate = useNavigate();
-  const { user } = useAuth();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
@@ -32,7 +38,6 @@ export function Home() {
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
-    if (!user) { setMyBoards(null); return; }
     let cancelled = false;
     getMyBoards(user.id).then((rows) => {
       if (!cancelled) setMyBoards(rows);
@@ -41,9 +46,6 @@ export function Home() {
     });
     return () => { cancelled = true; };
   }, [user, boardsAttempt]);
-
-  // Anonymous visitors get the marketing landing
-  if (!user) return <Landing />;
 
   const onJoin = (codeOrEvent?: string | unknown) => {
     const code = typeof codeOrEvent === 'string' ? codeOrEvent : '';

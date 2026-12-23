@@ -14,9 +14,14 @@ export function UserMenu({ profile, onProfileChange }: {
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
   const fallbackName = user?.email?.split('@')[0] ?? '';
-  const [editName, setEditName] = useState(profile?.name ?? '');
-
-  useEffect(() => { setEditName(profile?.name ?? ''); }, [profile?.name]);
+  const savedName = profile?.name ?? '';
+  const [editName, setEditName] = useState(savedName);
+  // Start over from the saved name whenever it changes.
+  const [lastSavedName, setLastSavedName] = useState(savedName);
+  if (savedName !== lastSavedName) {
+    setLastSavedName(savedName);
+    setEditName(savedName);
+  }
 
   const close = () => {
     setOpen(false);
