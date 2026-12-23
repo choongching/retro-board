@@ -22,6 +22,8 @@ export class FakeSupabase {
   cards: Row[] = [];
   /** When true, every write fails, like a database error. */
   failWrites = false;
+  /** When true, loading notes fails. */
+  failCardReads = false;
   private clients = new Set<Client>();
   private browser: Browser;
 
@@ -76,6 +78,8 @@ export class FakeSupabase {
     const table = url.pathname.split('/').pop();
     if (table !== 'boards' && table !== 'cards') return send(200, {});
     if (method !== 'GET' && this.failWrites) return send(500, { message: 'write failed' });
+
+    if (method === 'GET' && table === 'cards' && this.failCardReads) return send(400, { message: 'read failed' });
 
     const rows = this[table];
     const matches = (row: Row) => [...url.searchParams].every(

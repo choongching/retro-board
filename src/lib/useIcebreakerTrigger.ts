@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Card } from '../data';
 
 const MIN_DURATION_MS = 3 * 60 * 1000;
@@ -19,51 +19,33 @@ export function useIcebreakerTrigger({
   myJoinedAt: number | undefined;
   startedAt?: number | null;
 }): { shouldOpen: boolean; dismiss: () => void } {
-  const [shouldOpen, setShouldOpen] = useState(false);
-  const openedRef = useRef(false);
-  const dismissedRef = useRef(false);
+  // Opens at most once: waiting, then open, then done.
+  const [status, setStatus] = useState<'waiting' | 'open' | 'done'>('waiting');
 
-  const [, setTick] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const id = window.setInterval(() => setTick((t) => t + 1), TICK_INTERVAL_MS);
+    const id = window.setInterval(() => setNow(Date.now()), TICK_INTERVAL_MS);
     return () => window.clearInterval(id);
   }, []);
 
-  useEffect(() => {
-    if (openedRef.current || dismissedRef.current) return;
-    if (!myJoinedAt) return;
+  const myCards = cards.filter((c) => c.authorId === profileId).length;
 
+  if (status === 'waiting' && myJoinedAt) {
     // Clock starts from whichever is later: when I joined, or when the retro started.
     // Keeps the icebreaker from firing for someone who waited in the lobby for a while.
-    const clockStart = Math.max(myJoinedAt, startedAt ?? 0);
-    const dwellMs = Date.now() - clockStart;
-    if (dwellMs < MIN_DURATION_MS) return;
-
+    const dwellMs = now - Math.max(myJoinedAt, startedAt ?? 0);
     const otherParticipants = participants.filter((p) => p.id !== profileId).length;
-    if (otherParticipants < MIN_OTHER_PARTICIPANTS) return;
-
-    const otherCards = cards.filter((c) => c.authorId !== profileId).length;
-    if (otherCards < MIN_OTHER_CARDS) return;
-
-    const myCards = cards.filter((c) => c.authorId === profileId).length;
-    if (myCards > 0) return;
-
-    openedRef.current = true;
-    setShouldOpen(true);
-  });
+    const otherCards = cards.length - myCards;
+    if (
+      dwellMs >= MIN_DURATION_MS
+      && otherParticipants >= MIN_OTHER_PARTICIPANTS
+      && otherCards >= MIN_OTHER_CARDS
+      && myCards === 0
+    ) setStatus('open');
+  }
 
   // If the participant posts a card (via any path) while the modal is open, close it.
-  useEffect(() => {
-    if (!shouldOpen) return;
-    const myCards = cards.filter((c) => c.authorId === profileId).length;
-    if (myCards > 0) setShouldOpen(false);
-  }, [cards, profileId, shouldOpen]);
+  if (status === 'open' && myCards > 0) setStatus('done');
 
-  const dismiss = () => {
-    dismissedRef.current = true;
-    openedRef.current = true;
-    setShouldOpen(false);
-  };
-
-  return { shouldOpen, dismiss };
+  return { shouldOpen: status === 'open', dismiss: () => setStatus('done') };
 }

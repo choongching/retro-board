@@ -37,21 +37,18 @@ export function RecapModal({
     return () => { cancelled = true; };
   }, [open, ownerId, currentBoardId]);
 
-  useEffect(() => {
-    if (!open) setState({ kind: 'picker' });
-  }, [open]);
+  // Go back to the list on close, so the next open starts there.
+  const close = () => {
+    setState({ kind: 'picker' });
+    onClose();
+  };
 
-  useEffect(() => {
-    if (state.kind !== 'snapshot') return;
-    if (cardsCache[state.boardId]) return;
-    const id = state.boardId;
-    const board = boards === 'error' ? null : boards?.find((b) => b.id === id);
-    if (!board) return;
+  const loadCards = ({ id, code }: Board) => {
     setCardsCache((prev) => ({ ...prev, [id]: 'loading' }));
-    getCardsForBoard(id, board.code)
+    getCardsForBoard(id, code)
       .then((cards) => setCardsCache((prev) => ({ ...prev, [id]: cards })))
       .catch(() => setCardsCache((prev) => ({ ...prev, [id]: 'error' })));
-  }, [state, boards, cardsCache]);
+  };
 
   const selectedBoard = useMemo(() => {
     if (state.kind !== 'snapshot' || boards === 'error') return null;
@@ -61,10 +58,10 @@ export function RecapModal({
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={close}
       onEscape={() => {
         if (state.kind === 'snapshot') setState({ kind: 'picker' });
-        else onClose();
+        else close();
       }}
       width="min(1240px, calc(100vw - 48px))"
       surfaceStyle={{
@@ -118,7 +115,7 @@ export function RecapModal({
         <button
           type="button"
           className="btn ghost icon"
-          onClick={onClose}
+          onClick={close}
           title="Close (Esc)"
         >
           <Icon name="x" />
@@ -129,19 +126,16 @@ export function RecapModal({
         {state.kind === 'picker' ? (
           <PickerView
             boards={boards}
-            onPick={(boardId) => setState({ kind: 'snapshot', boardId })}
+            onPick={(board) => {
+              setState({ kind: 'snapshot', boardId: board.id });
+              if (!cardsCache[board.id]) loadCards(board);
+            }}
           />
         ) : selectedBoard ? (
           <SnapshotView
             board={selectedBoard}
             cards={cardsCache[state.boardId]}
-            onRetry={() => {
-              setCardsCache((prev) => {
-                const next = { ...prev };
-                delete next[state.boardId];
-                return next;
-              });
-            }}
+            onRetry={() => loadCards(selectedBoard)}
           />
         ) : (
           <div className="muted" style={{ textAlign: 'center', padding: 48 }}>
@@ -157,7 +151,7 @@ function PickerView({
   boards, onPick,
 }: {
   boards: Board[] | 'error' | null;
-  onPick: (boardId: string) => void;
+  onPick: (board: Board) => void;
 }) {
   if (boards === null) {
     return <div className="muted" style={{ textAlign: 'center', padding: 48 }}>Loading…</div>;
@@ -186,7 +180,7 @@ function PickerView({
           <button
             key={b.id}
             type="button"
-            onClick={() => onPick(b.id)}
+            onClick={() => onPick(b)}
             style={{
               width: '100%',
               display: 'grid', gridTemplateColumns: '1fr auto', gap: 18,

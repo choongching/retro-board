@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'motion/react';
 import { Icon } from '../icons';
 import { colorForName, initials, tintForName } from '../data';
@@ -35,8 +35,6 @@ export function StickyCard({
   const voteControls = useAnimationControls();
   const reduce = useReducedMotion();
 
-  useEffect(() => { setText(card.text); }, [card.text]);
-
   const author = participants.find((p) => p.id === card.authorId);
   // Prefer the name snapshotted on the card so it survives the author leaving;
   // fall back to live presence (keeps their session color) only if absent.
@@ -52,17 +50,18 @@ export function StickyCard({
 
   const tintVar = tintForName(authorName);
 
+  const startEdit = () => {
+    setText(card.text);
+    setEditing(true);
+  };
+
   const finishEdit = () => {
     const trimmed = text.trim();
     if (trimmed && trimmed !== card.text) onEdit(card.id, trimmed);
-    if (!trimmed) setText(card.text);
     setEditing(false);
   };
 
-  const cancelEdit = () => {
-    setText(card.text);
-    setEditing(false);
-  };
+  const cancelEdit = () => setEditing(false);
 
   const handleVoteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -108,7 +107,7 @@ export function StickyCard({
       } as React.CSSProperties}>
       {!editing && isMine && (
         <div className="sticky-actions">
-          <button onClick={() => setEditing(true)} title="Edit"><Icon name="edit" size={11} /></button>
+          <button onClick={startEdit} title="Edit"><Icon name="edit" size={11} /></button>
           <button onClick={() => onDelete(card.id)} title="Delete"><Icon name="trash" size={11} /></button>
         </div>
       )}
@@ -125,7 +124,7 @@ export function StickyCard({
           hintVerb="save"
         />
       ) : (
-        <div className="sticky-text" onDoubleClick={() => isMine && setEditing(true)}>
+        <div className="sticky-text" onDoubleClick={() => isMine && startEdit()}>
           {card.text}
         </div>
       )}

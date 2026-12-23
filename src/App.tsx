@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'sonner';
-import { AuthProvider } from './lib/auth';
+import { AuthProvider } from './lib/AuthProvider';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { RetroWordmark } from './components/RetroWordmark';
 import { Home } from './screens/Home';

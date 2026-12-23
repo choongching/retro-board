@@ -1,44 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Icon } from '../icons';
 import { FORMATS } from '../data';
 import type { ColumnId, FormatId } from '../data';
 import { pickQuestion } from '../lib/icebreakerQuestions';
 import { Modal } from './Modal';
 
-export function IcebreakerModal({
-  open, onClose, format, onSubmit,
-}: {
-  open: boolean;
+type FormProps = {
   onClose: () => void;
   format: FormatId;
   onSubmit: (text: string, col: ColumnId) => void;
-}) {
-  const fmt = FORMATS[format];
-  const defaultCol = fmt.columns[0].id;
+};
 
-  // Lock the question for the lifetime of an open instance.
-  const question = useMemo(() => pickQuestion(), [open]);
-
-  const [text, setText] = useState('');
-  const [col, setCol] = useState<ColumnId>(defaultCol);
-
-  useEffect(() => {
-    if (open) {
-      setText('');
-      setCol(defaultCol);
-    }
-  }, [open, defaultCol]);
-
-  const canSubmit = text.trim().length > 0;
-  const handleSubmit = () => {
-    if (!canSubmit) return;
-    onSubmit(text.trim(), col);
-  };
-
+export function IcebreakerModal({ open, ...form }: FormProps & { open: boolean }) {
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={form.onClose}
       width="min(440px, calc(100vw - 48px))"
       surfaceStyle={{
         padding: '26px 24px 20px',
@@ -47,6 +24,26 @@ export function IcebreakerModal({
         gap: 16,
       }}
     >
+      <IcebreakerForm {...form} />
+    </Modal>
+  );
+}
+
+// Mounted each time the dialog opens, so it starts empty with one fixed question.
+function IcebreakerForm({ onClose, format, onSubmit }: FormProps) {
+  const fmt = FORMATS[format];
+  const [question] = useState(pickQuestion);
+  const [text, setText] = useState('');
+  const [col, setCol] = useState<ColumnId>(fmt.columns[0].id);
+
+  const canSubmit = text.trim().length > 0;
+  const handleSubmit = () => {
+    if (!canSubmit) return;
+    onSubmit(text.trim(), col);
+  };
+
+  return (
+    <>
       <button
         type="button"
         className="btn ghost icon"
@@ -132,6 +129,6 @@ export function IcebreakerModal({
           Drop it in
         </button>
       </div>
-    </Modal>
+    </>
   );
 }

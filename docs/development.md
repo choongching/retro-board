@@ -19,7 +19,8 @@ src/
   main.tsx, App.tsx, styles.css, data.ts, icons.tsx
   lib/
     supabase.ts             # Supabase client
-    auth.tsx, authError.ts  # session, sign in and out, readable sign-in errors
+    AuthProvider.tsx, auth.ts # session, sign in and out
+    authError.ts            # readable sign-in errors
     boardsApi.ts            # reads and writes for boards and cards
     useRetroChannel.ts      # the live room: broadcast, presence, saving
     serviceStatus.ts        # "JomRetro is down" or "you're offline" message
@@ -52,6 +53,7 @@ styleguide.html             # design system page
 `npm test` runs everything in `tests/`, and GitHub Actions runs it on every pull request. It needs Google Chrome.
 
 - `tests/app.spec.ts`: signing in, joining, the lobby, notes and votes between two people, and layout.
+- `tests/details.spec.ts`: renaming, editing, recap, the icebreaker, sign-out and sign-in errors.
 - `tests/lib.spec.ts`: room codes, JSON import and export, and the timer.
 - `tests/fake-supabase.ts`: stands in for Supabase, so tests never touch the live database. It doesn't check the real access rules in `supabase/migrations/`.
 

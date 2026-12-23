@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { toast } from 'sonner';
 import { supabase } from './supabase';
@@ -62,7 +62,7 @@ export function useRetroChannel(
   const [cursors, setCursors] = useState<Map<string, { x: number; y: number }>>(new Map());
   const channelRef = useRef<RealtimeChannel | null>(null);
   const stateRef = useRef<RoomState>(state);
-  stateRef.current = state;
+  useLayoutEffect(() => { stateRef.current = state; }, [state]);
   // Live presence values read at track() time, so the channel never has to be
   // rebuilt when they change. Rebuilding on isHost flip (it starts false, then
   // flips true once auth resolves) left the host on a churned channel whose
