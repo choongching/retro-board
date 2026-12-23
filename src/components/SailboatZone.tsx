@@ -15,6 +15,9 @@ export type SailboatZoneDef = {
   corner: Corner;
 };
 
+// Clears the zone header: its title row plus a hint that wraps to two lines.
+const CARDS_OFFSET = 86;
+
 function ZoneGlyph({ kind, color }: { kind: SailboatZoneDef['glyph']; color: string }) {
   return <Icon name={kind} size={22} color={color} style={{ marginTop: 2 }} />;
 }
@@ -57,10 +60,10 @@ export function SailboatZone({
     display: 'flex', flexDirection: 'column', gap: 8,
     width: 'calc(50% + 8px)', maxWidth: 280, padding: 4,
   };
-  if (corner === 'tl') Object.assign(cardsContainerStyle, { top: 64, left: 20 });
-  if (corner === 'tr') Object.assign(cardsContainerStyle, { top: 64, right: 20 });
-  if (corner === 'bl') Object.assign(cardsContainerStyle, { bottom: 64, left: 20 });
-  if (corner === 'br') Object.assign(cardsContainerStyle, { bottom: 64, right: 20 });
+  if (corner === 'tl') Object.assign(cardsContainerStyle, { top: CARDS_OFFSET, left: 20 });
+  if (corner === 'tr') Object.assign(cardsContainerStyle, { top: CARDS_OFFSET, right: 20 });
+  if (corner === 'bl') Object.assign(cardsContainerStyle, { bottom: CARDS_OFFSET, left: 20 });
+  if (corner === 'br') Object.assign(cardsContainerStyle, { bottom: CARDS_OFFSET, right: 20 });
 
   return (
     <section
