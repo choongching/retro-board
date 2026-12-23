@@ -169,7 +169,7 @@ The board-level actions (rename, delete) are also enforced by Postgres Row-Level
 - ✓ **Icebreaker nudge**: a one-shot, self-only modal that invites silent participants to drop their first card with an open-ended prompt, never visible to others
 - ✓ **Session timer**: a host-driven timebox in the topbar (seven-segment readout) with arm-then-Start, duration presets + custom, pause/extend/restart, green-to-red urgency, and chimes. Participants see a live read-only countdown.
 - ✓ Copy-invite-link with name-collection guarantee
-- ✓ Inline form validation everywhere (empty fields, bad email format, ABC-1234 code shape)
+- ✓ Inline form validation everywhere (empty fields, bad email format, room code shape)
 - ✓ DB-backed code lookup before joining — no more landing in phantom rooms
 - ✓ Friendly "Board not found" page for stale links
 - ✓ Toast notifications via sonner for every confirmation action
@@ -188,6 +188,9 @@ The board-level actions (rename, delete) are also enforced by Postgres Row-Level
 A light changelog of notable changes. For everything else, see the [commit history](https://github.com/choongching/retro-board/commits/main).
 
 ### December 2026
+- **Room codes are checked by the database, and are harder to guess.** Boards and cards can only be reached by the host or with that board's room code (migration `0007`). New boards get longer codes, like `K7MPX-4RTWH`; existing codes and links keep working.
+  - _Why:_ The code is the key to a retro, so the database should check it, not just the app.
+  - _UX value:_ What your team writes stays with the people you share the link with. Joining works the same as before.
 - **Clear messages when something fails.** Connection problems now say so, with a **Try again** button on boards and My boards. Changes that don't save show a warning instead of failing silently.
   - _Why:_ A lost connection was reported as "We couldn't find a retro with that code", and a failed save looked exactly like a successful one.
   - _UX value:_ You know whether to check the code, retry, or hold on to your note before refreshing.
@@ -320,7 +323,7 @@ Migrations live in `supabase/migrations/` and have already been applied to the l
 - `boards` — `code`, `title`, `format`, `owner_id`, `last_active_at`
 - `cards` — `board_id`, `col`, `text`, `author_id`, `author_name`, `votes[]`, `created_at`
 
-Row-Level Security: reads on `boards` and `cards` are public (share-link model), `profiles` rows (which hold emails) are readable only by their owner, inserts/updates are open on `cards`, board updates and deletes are owner-only. See `supabase/migrations/0002_rls_policies.sql`, `0004_relax_cards_delete.sql`, and `0006_restrict_profiles_access.sql` for the exact policies.
+Row-Level Security: boards and cards are reachable only by the board's owner or by requests that carry its room code in an `x-room-code` header (sent by `src/lib/boardsApi.ts`). With the code, anyone can read the board and add, edit, or delete its cards. Board updates and deletes are owner-only, and `profiles` rows (which hold emails) are readable only by their owner. See `supabase/migrations/0002_rls_policies.sql`, `0006_restrict_profiles_access.sql`, and `0007_require_room_code.sql` for the exact policies.
 
 ## File map
 
@@ -331,6 +334,7 @@ src/
     supabase.ts          # Supabase client
     auth.tsx             # AuthProvider + useAuth (session, signIn, signOut)
     profile.ts           # localStorage anonymous profile
+    roomCode.ts          # room code generation + format check
     useRetroChannel.ts   # the room hook — broadcast / presence / DB write-through
     boardsApi.ts         # CRUD on boards + cards
     retroExport.ts       # JSON export/import schema
@@ -350,7 +354,7 @@ src/
     RetroWordmark, FormatGlyph,
     RecapModal, IcebreakerModal
 supabase/
-  migrations/            # init schema, RLS, RPC revokes, RLS relax, profiles lockdown
+  migrations/            # init schema, RLS, RPC revokes, RLS relax, profiles lockdown, room-code checks
 public/
   favicon.svg            # branded blue circle (matches the wordmark dot)
   og-image.png           # 1200x630 share preview (used by OG / Twitter Card meta)

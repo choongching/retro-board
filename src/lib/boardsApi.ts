@@ -18,6 +18,11 @@ export const CONNECTION_ERROR =
 // Reads throw on failure, so callers can tell "not found" from "can't connect".
 // Writes never throw: they return null/false on failure so callers can say so.
 
+// The database only returns or changes a board's data for its owner, or for
+// requests carrying its room code in this header (migration 0007). Functions a
+// participant can trigger take the code; owner-only ones don't need it.
+const ROOM_CODE_HEADER = 'x-room-code';
+
 export async function createBoard(input: {
   code: string;
   title: string;
@@ -46,6 +51,7 @@ export async function getBoardByCode(code: string): Promise<Board | null> {
     .from('boards')
     .select('*')
     .eq('code', code)
+    .setHeader(ROOM_CODE_HEADER, code)
     .maybeSingle();
   if (error) {
     console.error('getBoardByCode failed', error);
@@ -106,11 +112,12 @@ type CardRow = {
   created_at: string;
 };
 
-export async function getCardsForBoard(boardId: string): Promise<Card[]> {
+export async function getCardsForBoard(boardId: string, code: string): Promise<Card[]> {
   const { data, error } = await supabase
     .from('cards')
     .select('id, col, text, author_id, author_name, votes, created_at')
     .eq('board_id', boardId)
+    .setHeader(ROOM_CODE_HEADER, code)
     .order('created_at', { ascending: true });
   if (error) {
     console.error('getCardsForBoard failed', error);
@@ -129,6 +136,7 @@ export async function getCardsForBoard(boardId: string): Promise<Card[]> {
 
 export async function insertCard(
   boardId: string,
+  code: string,
   card: Card,
   authorName: string,
 ): Promise<boolean> {
@@ -144,31 +152,35 @@ export async function insertCard(
       created_at: new Date(card.createdAt).toISOString(),
     },
     { onConflict: 'id' },
-  );
+  ).setHeader(ROOM_CODE_HEADER, code);
   if (error) console.error('insertCard failed', error);
   return !error;
 }
 
-export async function updateCardText(cardId: string, text: string): Promise<boolean> {
-  const { error } = await supabase.from('cards').update({ text }).eq('id', cardId);
+export async function updateCardText(cardId: string, code: string, text: string): Promise<boolean> {
+  const { error } = await supabase.from('cards').update({ text }).eq('id', cardId)
+    .setHeader(ROOM_CODE_HEADER, code);
   if (error) console.error('updateCardText failed', error);
   return !error;
 }
 
-export async function updateCardCol(cardId: string, col: ColumnId): Promise<boolean> {
-  const { error } = await supabase.from('cards').update({ col }).eq('id', cardId);
+export async function updateCardCol(cardId: string, code: string, col: ColumnId): Promise<boolean> {
+  const { error } = await supabase.from('cards').update({ col }).eq('id', cardId)
+    .setHeader(ROOM_CODE_HEADER, code);
   if (error) console.error('updateCardCol failed', error);
   return !error;
 }
 
-export async function setCardVotes(cardId: string, votes: string[]): Promise<boolean> {
-  const { error } = await supabase.from('cards').update({ votes }).eq('id', cardId);
+export async function setCardVotes(cardId: string, code: string, votes: string[]): Promise<boolean> {
+  const { error } = await supabase.from('cards').update({ votes }).eq('id', cardId)
+    .setHeader(ROOM_CODE_HEADER, code);
   if (error) console.error('setCardVotes failed', error);
   return !error;
 }
 
-export async function deleteCardById(cardId: string): Promise<boolean> {
-  const { error } = await supabase.from('cards').delete().eq('id', cardId);
+export async function deleteCardById(cardId: string, code: string): Promise<boolean> {
+  const { error } = await supabase.from('cards').delete().eq('id', cardId)
+    .setHeader(ROOM_CODE_HEADER, code);
   if (error) console.error('deleteCardById failed', error);
   return !error;
 }

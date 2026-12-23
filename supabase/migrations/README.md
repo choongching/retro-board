@@ -10,6 +10,7 @@ Numbered SQL files applied in order. Apply manually via **Supabase Dashboard →
 4. `0004_relax_cards_delete.sql`: lets anyone delete cards (share-link model)
 5. `0005_boards_started_at.sql`: adds the lobby state
 6. `0006_restrict_profiles_access.sql`: stops public reads of host emails. Don't skip this one.
+7. `0007_require_room_code.sql`: requires the room code to reach a board or its cards. Don't skip this one. On a live site, deploy the app version that sends the code first.
 
 ## Verification after applying
 
@@ -45,4 +46,4 @@ drop table if exists public.profiles cascade;
 drop function if exists public.handle_new_user cascade;
 ```
 
-Then re-apply every migration in order. Stopping at 0002 makes host emails publicly readable.
+Then re-apply every migration in order. Stopping early leaves host emails, boards, and cards publicly readable.

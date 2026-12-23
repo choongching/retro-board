@@ -47,7 +47,7 @@ export function Board() {
     (async () => {
       try {
         const board = await getBoardByCode(code);
-        const cards = board ? await getCardsForBoard(board.id) : [];
+        const cards = board ? await getCardsForBoard(board.id, code) : [];
         if (!cancelled) setLookup({ status: 'resolved', board, cards });
       } catch {
         if (!cancelled) setLookup({ status: 'error' });

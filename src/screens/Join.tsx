@@ -107,7 +107,7 @@ export function Join() {
                   className="field-input mono code-input"
                   value={code}
                   onChange={(e) => { setCode(e.target.value.toUpperCase()); if (codeError) setCodeError(null); }}
-                  placeholder="ABC-1234"
+                  placeholder="K7MPX-4RTWH"
                   autoComplete="off"
                   spellCheck="false"
                   aria-invalid={!!codeError}

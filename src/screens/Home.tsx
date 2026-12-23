@@ -13,15 +13,9 @@ import { parseAndValidate, stripAuthorsAndVotes } from '../lib/retroExport';
 import { useAuth } from '../lib/auth';
 import { CONNECTION_ERROR, bulkInsertCards, createBoard, deleteBoard, getMyBoards } from '../lib/boardsApi';
 import type { Board } from '../lib/boardsApi';
+import { makeRoomCode } from '../lib/roomCode';
 import { relativeTime } from '../lib/time';
 import { Landing } from './Landing';
-
-function makeCode() {
-  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-  const part = (n: number) => Array.from({ length: n }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
-  const num = () => String(Math.floor(1000 + Math.random() * 9000));
-  return `${part(3)}-${num()}`;
-}
 
 export function Home() {
   const [profile, setProfile] = useState<Profile | null>(loadProfile());
@@ -69,7 +63,7 @@ export function Home() {
 
   const onCreate = async (formatId: FormatId = 'classic') => {
     if (!beginCreate()) return;
-    const code = makeCode();
+    const code = makeRoomCode();
     const board = await createBoard({
       code,
       title: `Retro ${code}`,
@@ -111,7 +105,7 @@ export function Home() {
     const result = parseAndValidate(text);
     if (!result.ok) { setImportError(result.error); return; }
     if (!beginCreate()) return;
-    const newCode = makeCode();
+    const newCode = makeRoomCode();
     const cards = stripAuthorsAndVotes(result.data.cards);
     const navState = { importedTitle: result.data.title, importedCards: cards };
     const board = await createBoard({
