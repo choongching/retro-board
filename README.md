@@ -106,7 +106,7 @@ The Realtime WebSocket needs the **legacy** `anon` JWT (`eyJ...`), not the newer
 
 For auth flows to work locally, add `http://localhost:5173` to **Authentication → URL Configuration → Additional Redirect URLs** in your Supabase dashboard.
 
-`npm run build` makes a production build in `dist/`. Pushing to `main` deploys to Vercel.
+`npm test` runs the tests in Chrome, against a fake database. `npm run build` makes a production build in `dist/`. Pushing to `main` deploys to Vercel.
 
 ## More
 
