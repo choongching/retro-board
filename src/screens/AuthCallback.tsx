@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { authErrorMessage } from '../lib/authError';
 import { RetroWordmark } from '../components/RetroWordmark';
 
 export function AuthCallback() {
@@ -21,7 +22,7 @@ export function AuthCallback() {
     if (code) {
       supabase.auth.exchangeCodeForSession(code).then(({ error }) => {
         if (error) {
-          setError(error.message);
+          setError(authErrorMessage(error));
         } else {
           navigate(next, { replace: true });
         }
