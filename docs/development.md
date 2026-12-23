@@ -50,7 +50,7 @@ styleguide.html             # design system page
 
 ## Tests
 
-`npm test` runs everything in `tests/`, and GitHub Actions runs it on every pull request. It needs Google Chrome.
+`npm test` runs everything in `tests/`, and GitHub Actions runs it on every pull request, along with `npm run lint` and the build. It needs Google Chrome.
 
 - `tests/app.spec.ts`: signing in, joining, the lobby, notes and votes between two people, and layout.
 - `tests/details.spec.ts`: renaming, editing, recap, the icebreaker, sign-out and sign-in errors.

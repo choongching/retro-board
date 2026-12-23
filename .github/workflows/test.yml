@@ -19,6 +19,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm run build
       # Uses the Chrome that GitHub's Ubuntu machines already have.
       - run: npm test
