@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
+import { toast } from 'sonner';
 import { supabase } from './supabase';
 import type { Card, ColumnId, FormatId } from '../data';
 import type { Profile } from './profile';
@@ -242,6 +243,16 @@ export function useRetroChannel(
   };
 }
 
+// Tell the person whose change didn't persist. The fixed id keeps an outage
+// from stacking one toast per action.
+function warnIfUnsaved(write: Promise<boolean>) {
+  void write.then((saved) => {
+    if (!saved) {
+      toast.error("Your last change wasn't saved. It may be gone after a refresh.", { id: 'save-failed' });
+    }
+  });
+}
+
 // Fire-and-forget DB write for the originating tab; receivers don't write.
 // `prev` is the room state before the patch was applied; needed to derive
 // the new vote array (the patch only carries the toggling user id).
@@ -253,33 +264,33 @@ function writePatchThrough(
 ) {
   switch (patch.kind) {
     case 'card:add':
-      void insertCard(boardId, patch.card, authorName);
+      warnIfUnsaved(insertCard(boardId, patch.card, authorName));
       break;
     case 'card:edit':
-      void updateCardText(patch.id, patch.text);
+      warnIfUnsaved(updateCardText(patch.id, patch.text));
       break;
     case 'card:delete':
-      void deleteCardById(patch.id);
+      warnIfUnsaved(deleteCardById(patch.id));
       break;
     case 'card:vote': {
       const card = prev.cards.find((c) => c.id === patch.id);
       if (!card) break;
       const has = card.votes.includes(patch.userId);
       const next = has ? card.votes.filter((v) => v !== patch.userId) : [...card.votes, patch.userId];
-      void setCardVotes(patch.id, next);
+      warnIfUnsaved(setCardVotes(patch.id, next));
       break;
     }
     case 'card:move':
       // Cross-column moves persist; in-column reorder does not (no order_index column).
-      void updateCardCol(patch.id, patch.col);
+      warnIfUnsaved(updateCardCol(patch.id, patch.col));
       break;
     case 'settings':
       // Persist title and startedAt to `boards`; timer stays in-memory.
       if (typeof patch.patch.title === 'string') {
-        void updateBoardTitle(boardId, patch.patch.title);
+        warnIfUnsaved(updateBoardTitle(boardId, patch.patch.title));
       }
       if (typeof patch.patch.startedAt === 'number') {
-        void setBoardStartedAt(boardId, new Date(patch.patch.startedAt).toISOString());
+        warnIfUnsaved(setBoardStartedAt(boardId, new Date(patch.patch.startedAt).toISOString()));
       }
       break;
   }

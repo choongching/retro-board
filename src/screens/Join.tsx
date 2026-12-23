@@ -5,7 +5,7 @@ import { Icon } from '../icons';
 import { RetroWordmark } from '../components/RetroWordmark';
 import { loadProfile, saveProfile } from '../lib/profile';
 import { useAuth } from '../lib/auth';
-import { getBoardByCode } from '../lib/boardsApi';
+import { CONNECTION_ERROR, getBoardByCode } from '../lib/boardsApi';
 
 export function Join() {
   const existing = loadProfile();
@@ -35,8 +35,15 @@ export function Join() {
     if (!trimmedCode) { codeRef.current?.focus(); return; }
     setSubmitting(true);
     setCodeError(null);
-    const board = await getBoardByCode(trimmedCode);
-    setSubmitting(false);
+    let board;
+    try {
+      board = await getBoardByCode(trimmedCode);
+    } catch {
+      setCodeError(CONNECTION_ERROR);
+      return;
+    } finally {
+      setSubmitting(false);
+    }
     if (!board) {
       setCodeError("We couldn't find a retro with that code. Double-check it with your teammate.");
       return;

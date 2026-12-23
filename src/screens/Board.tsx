@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { toast } from 'sonner';
@@ -35,23 +36,39 @@ export function Board() {
   const profile = loadProfile();
   const [lookup, setLookup] = useState<
     | { status: 'loading' }
+    | { status: 'error' }
     | { status: 'resolved'; board: DbBoard | null; cards: Card[] }
   >({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!code) return;
     let cancelled = false;
     (async () => {
-      const board = await getBoardByCode(code);
-      const cards = board ? await getCardsForBoard(board.id) : [];
-      if (!cancelled) setLookup({ status: 'resolved', board, cards });
+      try {
+        const board = await getBoardByCode(code);
+        const cards = board ? await getCardsForBoard(board.id) : [];
+        if (!cancelled) setLookup({ status: 'resolved', board, cards });
+      } catch {
+        if (!cancelled) setLookup({ status: 'error' });
+      }
     })();
     return () => { cancelled = true; };
-  }, [code]);
+  }, [code, attempt]);
 
   if (!code) return <Navigate to="/" replace />;
   if (!profile) return <Navigate to={`/join/${code}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`} replace />;
-  if (lookup.status === 'loading') return null;
+  if (lookup.status === 'loading') return <BoardMessage title="Opening your retro…" />;
+  if (lookup.status === 'error') {
+    return (
+      <BoardMessage title="We can't open this retro right now" action="Try again" onAction={() => {
+        setLookup({ status: 'loading' });
+        setAttempt((n) => n + 1);
+      }}>
+        We're having trouble connecting. Check your connection and try again.
+      </BoardMessage>
+    );
+  }
 
   const imported = (location.state as ImportedNavState | null) ?? undefined;
 
@@ -295,23 +312,34 @@ function BoardInner({
 
 function BoardNotFound({ code, onGoHome }: { code: string; onGoHome: () => void }) {
   return (
+    <BoardMessage title="We couldn't find that retro" action="Back home" onAction={onGoHome}>
+      No retro exists with the code{' '}
+      <span className="mono" style={{ color: 'var(--color-text-2)' }}>{code}</span>.
+      It may have been deleted, or the link might be wrong.
+    </BoardMessage>
+  );
+}
+
+function BoardMessage({ title, children, action, onAction }: {
+  title: string;
+  children?: ReactNode;
+  action?: string;
+  onAction?: () => void;
+}) {
+  return (
     <div className="app-shell">
       <header className="topbar">
         <div className="brand"><RetroWordmark /></div>
       </header>
       <main style={{ flex: 1, display: 'grid', placeItems: 'center', padding: 24 }}>
-        <div style={{ textAlign: 'center', maxWidth: 380 }}>
+        <div role="status" style={{ textAlign: 'center', maxWidth: 380 }}>
           <h1 style={{ margin: 0, fontSize: 24, fontWeight: 600, letterSpacing: '-0.015em' }}>
-            We couldn't find that retro
+            {title}
           </h1>
-          <div className="muted" style={{ marginTop: 8, fontSize: 14 }}>
-            No retro exists with the code{' '}
-            <span className="mono" style={{ color: 'var(--color-text-2)' }}>{code}</span>.
-            It may have been deleted, or the link might be wrong.
-          </div>
-          <button className="btn accent" style={{ marginTop: 18 }} onClick={onGoHome}>
-            Back home
-          </button>
+          {children && <div className="muted" style={{ marginTop: 8, fontSize: 14 }}>{children}</div>}
+          {action && (
+            <button className="btn accent" style={{ marginTop: 18 }} onClick={onAction}>{action}</button>
+          )}
         </div>
       </main>
     </div>

@@ -12,6 +12,12 @@ export type Board = {
   started_at: string | null;
 };
 
+export const CONNECTION_ERROR =
+  "We can't reach JomRetro right now. Check your connection and try again.";
+
+// Reads throw on failure, so callers can tell "not found" from "can't connect".
+// Writes never throw: they return null/false on failure so callers can say so.
+
 export async function createBoard(input: {
   code: string;
   title: string;
@@ -43,7 +49,7 @@ export async function getBoardByCode(code: string): Promise<Board | null> {
     .maybeSingle();
   if (error) {
     console.error('getBoardByCode failed', error);
-    return null;
+    throw error;
   }
   return (data as Board | null) ?? null;
 }
@@ -56,19 +62,21 @@ export async function getMyBoards(ownerId: string): Promise<Board[]> {
     .order('last_active_at', { ascending: false });
   if (error) {
     console.error('getMyBoards failed', error);
-    return [];
+    throw error;
   }
   return (data as Board[]) ?? [];
 }
 
-export async function deleteBoard(boardId: string): Promise<void> {
+export async function deleteBoard(boardId: string): Promise<boolean> {
   const { error } = await supabase.from('boards').delete().eq('id', boardId);
   if (error) console.error('deleteBoard failed', error);
+  return !error;
 }
 
-export async function updateBoardTitle(boardId: string, title: string): Promise<void> {
+export async function updateBoardTitle(boardId: string, title: string): Promise<boolean> {
   const { error } = await supabase.from('boards').update({ title }).eq('id', boardId);
   if (error) console.error('updateBoardTitle failed', error);
+  return !error;
 }
 
 export async function updateBoardLastActive(boardId: string): Promise<void> {
@@ -79,12 +87,13 @@ export async function updateBoardLastActive(boardId: string): Promise<void> {
   if (error) console.error('updateBoardLastActive failed', error);
 }
 
-export async function setBoardStartedAt(boardId: string, startedAt: string): Promise<void> {
+export async function setBoardStartedAt(boardId: string, startedAt: string): Promise<boolean> {
   const { error } = await supabase
     .from('boards')
     .update({ started_at: startedAt })
     .eq('id', boardId);
   if (error) console.error('setBoardStartedAt failed', error);
+  return !error;
 }
 
 type CardRow = {
@@ -105,7 +114,7 @@ export async function getCardsForBoard(boardId: string): Promise<Card[]> {
     .order('created_at', { ascending: true });
   if (error) {
     console.error('getCardsForBoard failed', error);
-    return [];
+    throw error;
   }
   return (data as CardRow[]).map((r) => ({
     id: r.id,
@@ -122,7 +131,7 @@ export async function insertCard(
   boardId: string,
   card: Card,
   authorName: string,
-): Promise<void> {
+): Promise<boolean> {
   const { error } = await supabase.from('cards').upsert(
     {
       id: card.id,
@@ -137,30 +146,35 @@ export async function insertCard(
     { onConflict: 'id' },
   );
   if (error) console.error('insertCard failed', error);
+  return !error;
 }
 
-export async function updateCardText(cardId: string, text: string): Promise<void> {
+export async function updateCardText(cardId: string, text: string): Promise<boolean> {
   const { error } = await supabase.from('cards').update({ text }).eq('id', cardId);
   if (error) console.error('updateCardText failed', error);
+  return !error;
 }
 
-export async function updateCardCol(cardId: string, col: ColumnId): Promise<void> {
+export async function updateCardCol(cardId: string, col: ColumnId): Promise<boolean> {
   const { error } = await supabase.from('cards').update({ col }).eq('id', cardId);
   if (error) console.error('updateCardCol failed', error);
+  return !error;
 }
 
-export async function setCardVotes(cardId: string, votes: string[]): Promise<void> {
+export async function setCardVotes(cardId: string, votes: string[]): Promise<boolean> {
   const { error } = await supabase.from('cards').update({ votes }).eq('id', cardId);
   if (error) console.error('setCardVotes failed', error);
+  return !error;
 }
 
-export async function deleteCardById(cardId: string): Promise<void> {
+export async function deleteCardById(cardId: string): Promise<boolean> {
   const { error } = await supabase.from('cards').delete().eq('id', cardId);
   if (error) console.error('deleteCardById failed', error);
+  return !error;
 }
 
-export async function bulkInsertCards(boardId: string, cards: Card[]): Promise<void> {
-  if (cards.length === 0) return;
+export async function bulkInsertCards(boardId: string, cards: Card[]): Promise<boolean> {
+  if (cards.length === 0) return true;
   const rows = cards.map((c) => ({
     id: c.id,
     board_id: boardId,
@@ -173,4 +187,5 @@ export async function bulkInsertCards(boardId: string, cards: Card[]): Promise<v
   }));
   const { error } = await supabase.from('cards').insert(rows);
   if (error) console.error('bulkInsertCards failed', error);
+  return !error;
 }

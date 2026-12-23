@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { FORMATS } from '../data';
 import type { FormatId } from '../data';
 import { Icon } from '../icons';
@@ -10,7 +11,7 @@ import { loadProfile } from '../lib/profile';
 import type { Profile } from '../lib/profile';
 import { parseAndValidate, stripAuthorsAndVotes } from '../lib/retroExport';
 import { useAuth } from '../lib/auth';
-import { bulkInsertCards, createBoard, deleteBoard, getMyBoards } from '../lib/boardsApi';
+import { CONNECTION_ERROR, bulkInsertCards, createBoard, deleteBoard, getMyBoards } from '../lib/boardsApi';
 import type { Board } from '../lib/boardsApi';
 import { relativeTime } from '../lib/time';
 import { Landing } from './Landing';
@@ -30,15 +31,22 @@ export function Home() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [myBoards, setMyBoards] = useState<Board[] | null>(null);
+  const [boardsFailed, setBoardsFailed] = useState(false);
+  const [boardsAttempt, setBoardsAttempt] = useState(0);
+  // The ref blocks repeat clicks at once; the state drives the button UI.
+  const creatingRef = useRef(false);
+  const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     if (!user) { setMyBoards(null); return; }
     let cancelled = false;
     getMyBoards(user.id).then((rows) => {
       if (!cancelled) setMyBoards(rows);
+    }).catch(() => {
+      if (!cancelled) setBoardsFailed(true);
     });
     return () => { cancelled = true; };
-  }, [user]);
+  }, [user, boardsAttempt]);
 
   // Anonymous visitors get the marketing landing
   if (!user) return <Landing />;
@@ -48,14 +56,31 @@ export function Home() {
     navigate(code ? `/join/${code}` : '/join');
   };
 
+  const beginCreate = () => {
+    if (creatingRef.current) return false;
+    creatingRef.current = true;
+    setCreating(true);
+    return true;
+  };
+  const endCreate = () => {
+    creatingRef.current = false;
+    setCreating(false);
+  };
+
   const onCreate = async (formatId: FormatId = 'classic') => {
+    if (!beginCreate()) return;
     const code = makeCode();
-    await createBoard({
+    const board = await createBoard({
       code,
       title: `Retro ${code}`,
       format: formatId,
       ownerId: user.id,
     });
+    endCreate();
+    if (!board) {
+      toast.error("We couldn't create your retro. Please try again.");
+      return;
+    }
     if (!profile?.name) {
       navigate(`/join/${code}?format=${formatId}`);
     } else {
@@ -66,7 +91,10 @@ export function Home() {
   const onDeleteBoard = async (board: Board) => {
     const ok = window.confirm(`Delete "${board.title}"? This also removes its cards. This cannot be undone.`);
     if (!ok) return;
-    await deleteBoard(board.id);
+    if (!(await deleteBoard(board.id))) {
+      toast.error("We couldn't delete that retro. Please try again.");
+      return;
+    }
     setMyBoards((prev) => prev?.filter((b) => b.id !== board.id) ?? prev);
   };
 
@@ -82,6 +110,7 @@ export function Home() {
     const text = await file.text();
     const result = parseAndValidate(text);
     if (!result.ok) { setImportError(result.error); return; }
+    if (!beginCreate()) return;
     const newCode = makeCode();
     const cards = stripAuthorsAndVotes(result.data.cards);
     const navState = { importedTitle: result.data.title, importedCards: cards };
@@ -91,7 +120,14 @@ export function Home() {
       format: result.data.format,
       ownerId: user.id,
     });
-    if (board && cards.length) await bulkInsertCards(board.id, cards);
+    const saved = board ? await bulkInsertCards(board.id, cards) : false;
+    // Don't leave a new, empty board behind if its cards didn't make it.
+    if (board && !saved) await deleteBoard(board.id);
+    endCreate();
+    if (!saved) {
+      setImportError("We couldn't save the imported retro. Please try again.");
+      return;
+    }
     if (!profile?.name) {
       navigate(`/join/${newCode}?format=${result.data.format}`, { state: navState });
     } else {
@@ -129,14 +165,14 @@ export function Home() {
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn" onClick={onImportClick} title="Start a new retro from a JSON file">
+              <button className="btn" onClick={onImportClick} disabled={creating} title="Start a new retro from a JSON file">
                 <Icon name="download" /> Import JSON
               </button>
               <button className="btn" onClick={() => onJoin()} title="Enter a 6-letter code to join an existing retro">
                 <Icon name="key" /> Join with code
               </button>
-              <button className="btn accent" onClick={() => onCreate()} title="Pick a format and start a fresh retro">
-                <Icon name="plus" /> New retro
+              <button className="btn accent" onClick={() => onCreate()} disabled={creating} aria-busy={creating} title="Pick a format and start a fresh retro">
+                <Icon name="plus" /> {creating ? 'Creating…' : 'New retro'}
               </button>
             </div>
           </div>
@@ -149,6 +185,7 @@ export function Home() {
               <button
                 key={f.id}
                 onClick={() => onCreate(f.id)}
+                disabled={creating}
                 className="surface"
                 title={`Start a new ${f.name} retro`}
                 style={{
@@ -183,7 +220,17 @@ export function Home() {
             </h2>
             {myBoards && <span className="tiny muted">{myBoards.length} {myBoards.length === 1 ? 'retro' : 'retros'}</span>}
           </div>
-          {myBoards === null ? (
+          {boardsFailed ? (
+            <div className="surface" style={{ padding: 24, textAlign: 'center' }}>
+              <div className="muted">{CONNECTION_ERROR}</div>
+              <button className="btn" style={{ marginTop: 12 }} onClick={() => {
+                setBoardsFailed(false);
+                setBoardsAttempt((n) => n + 1);
+              }}>
+                Try again
+              </button>
+            </div>
+          ) : myBoards === null ? (
             <div className="muted tiny" style={{ padding: 24, textAlign: 'center' }}>Loading…</div>
           ) : myBoards.length === 0 ? (
             <div className="surface" style={{ padding: 24, textAlign: 'center' }}>
