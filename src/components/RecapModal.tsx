@@ -45,11 +45,13 @@ export function RecapModal({
     if (state.kind !== 'snapshot') return;
     if (cardsCache[state.boardId]) return;
     const id = state.boardId;
+    const board = boards === 'error' ? null : boards?.find((b) => b.id === id);
+    if (!board) return;
     setCardsCache((prev) => ({ ...prev, [id]: 'loading' }));
-    getCardsForBoard(id)
+    getCardsForBoard(id, board.code)
       .then((cards) => setCardsCache((prev) => ({ ...prev, [id]: cards })))
       .catch(() => setCardsCache((prev) => ({ ...prev, [id]: 'error' })));
-  }, [state, cardsCache]);
+  }, [state, boards, cardsCache]);
 
   const selectedBoard = useMemo(() => {
     if (state.kind !== 'snapshot' || boards === 'error') return null;

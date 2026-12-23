@@ -177,8 +177,8 @@ export function useRetroChannel(
       event: 'state:patch',
       payload: patch,
     });
-    if (boardId) writePatchThrough(boardId, patch, stateRef.current, profile.name);
-  }, [boardId, profile.name]);
+    if (boardId) writePatchThrough(boardId, roomCode, patch, stateRef.current, profile.name);
+  }, [boardId, roomCode, profile.name]);
 
   const addCard = useCallback(
     (card: Omit<Card, 'id' | 'votes' | 'createdAt'>) =>
@@ -258,31 +258,32 @@ function warnIfUnsaved(write: Promise<boolean>) {
 // the new vote array (the patch only carries the toggling user id).
 function writePatchThrough(
   boardId: string,
+  code: string,
   patch: Patch,
   prev: RoomState,
   authorName: string,
 ) {
   switch (patch.kind) {
     case 'card:add':
-      warnIfUnsaved(insertCard(boardId, patch.card, authorName));
+      warnIfUnsaved(insertCard(boardId, code, patch.card, authorName));
       break;
     case 'card:edit':
-      warnIfUnsaved(updateCardText(patch.id, patch.text));
+      warnIfUnsaved(updateCardText(patch.id, code, patch.text));
       break;
     case 'card:delete':
-      warnIfUnsaved(deleteCardById(patch.id));
+      warnIfUnsaved(deleteCardById(patch.id, code));
       break;
     case 'card:vote': {
       const card = prev.cards.find((c) => c.id === patch.id);
       if (!card) break;
       const has = card.votes.includes(patch.userId);
       const next = has ? card.votes.filter((v) => v !== patch.userId) : [...card.votes, patch.userId];
-      warnIfUnsaved(setCardVotes(patch.id, next));
+      warnIfUnsaved(setCardVotes(patch.id, code, next));
       break;
     }
     case 'card:move':
       // Cross-column moves persist; in-column reorder does not (no order_index column).
-      warnIfUnsaved(updateCardCol(patch.id, patch.col));
+      warnIfUnsaved(updateCardCol(patch.id, code, patch.col));
       break;
     case 'settings':
       // Persist title and startedAt to `boards`; timer stays in-memory.

@@ -7,6 +7,7 @@ import { RetroWordmark } from '../components/RetroWordmark';
 import { useAuth } from '../lib/auth';
 import { CONNECTION_ERROR, getBoardByCode } from '../lib/boardsApi';
 import { loadProfile, saveProfile } from '../lib/profile';
+import { isRoomCode } from '../lib/roomCode';
 import { colorForName } from '../data';
 
 const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
@@ -78,7 +79,7 @@ function SignInPanel() {
   const validateCode = (v: string) => {
     const t = v.trim().toUpperCase();
     if (!t) return 'Enter the room code your teammate sent you.';
-    if (!/^[A-Z]{3}-\d{4}$/.test(t)) return 'Should look like ABC-1234.';
+    if (!isRoomCode(t)) return "That doesn't look like a room code. It should have a dash in the middle.";
     return null;
   };
   const validateEmail = (v: string) => {
@@ -168,7 +169,7 @@ function SignInPanel() {
               <input
                 id="home-join-code"
                 className="field-input mono code-input"
-                placeholder="ABC-1234"
+                placeholder="K7MPX-4RTWH"
                 value={joinCode}
                 onChange={(e) => { setJoinCode(e.target.value.toUpperCase()); if (joinCodeError) setJoinCodeError(null); }}
                 onBlur={(e) => setJoinCodeError(validateCode(e.target.value))}
