@@ -47,6 +47,14 @@ public/                     # favicon and share preview
 styleguide.html             # design system page
 ```
 
+## Tests
+
+`npm test` runs everything in `tests/`, and GitHub Actions runs it on every pull request. It needs Google Chrome.
+
+- `tests/app.spec.ts`: signing in, joining, the lobby, notes and votes between two people, and layout.
+- `tests/lib.spec.ts`: room codes, JSON import and export, and the timer.
+- `tests/fake-supabase.ts`: stands in for Supabase, so tests never touch the live database. It doesn't check the real access rules in `supabase/migrations/`.
+
 ## Design system
 
 The UI composes from a small set of reusable primitives. Prefer these over one-off styles; don't hand-inline an SVG or hand-roll a button.
