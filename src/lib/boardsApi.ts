@@ -13,7 +13,7 @@ export type Board = {
 };
 
 export const CONNECTION_ERROR =
-  "We can't reach JomRetro right now. Check your connection and try again.";
+  "We can't reach JomRetro right now. Please try again in a moment.";
 
 // Reads throw on failure, so callers can tell "not found" from "can't connect".
 // Writes never throw: they return null/false on failure so callers can say so.

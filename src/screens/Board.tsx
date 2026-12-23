@@ -65,7 +65,7 @@ export function Board() {
         setLookup({ status: 'loading' });
         setAttempt((n) => n + 1);
       }}>
-        We're having trouble connecting. Check your connection and try again.
+        We're having trouble connecting. Please try again in a moment.
       </BoardMessage>
     );
   }

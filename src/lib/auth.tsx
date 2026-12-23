@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { authErrorMessage } from './authError';
 
 type AuthState = {
   session: Session | null;
@@ -40,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email,
       options: { emailRedirectTo: callback },
     });
-    return { error: error ?? null };
+    return { error: error ? new Error(authErrorMessage(error)) : null };
   };
 
   const signOut = async () => {

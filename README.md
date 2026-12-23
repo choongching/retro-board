@@ -419,6 +419,9 @@ The cursor broadcast is the only meaningful cost vector. If monthly messages app
 ### Paused projects
 Supabase pauses free-tier projects that go unused. While paused, the site loads but sign-in, joining, and boards all fail, and the project's hostname may stop resolving. Restore it from the Supabase dashboard; data and keys were intact when this happened in December 2026.
 
+- `api/keep-alive.ts` runs daily (see `vercel.json`) to make a pause less likely. Supabase doesn't guarantee it.
+- `src/lib/serviceStatus.ts` watches every Supabase request. During an outage it shows one toast that says whether JomRetro is down or the visitor is offline, rechecks every 15 seconds, and clears it on recovery.
+
 ### Auth redirect URLs
 Set in Supabase → Authentication → URL Configuration. A stray space in the Site URL breaks magic links.
 - **Site URL:** `https://www.jomretro.com` (the bare domain redirects to `www`)
