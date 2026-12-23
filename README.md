@@ -14,6 +14,10 @@ JomRetro is a shared board for team retrospectives. Send your team a link, and e
 
 ![Animation: cursors move around the board while teammates add notes and votes](docs/images/board-live.gif)
 
+**Invite with a link.** Copy the invite link and send it by email or chat. Teammates click it, type a name, and they're in.
+
+<img src="docs/images/invite-email.png" width="560" alt="Example email from a host to the team, with a JomRetro invite link">
+
 **Start together.** The lobby shows who has arrived, and the board opens for everyone when the host clicks Start.
 
 <img src="docs/images/lobby.png" width="640" alt="The lobby: six people in the room, with a Start retro button for the host">
