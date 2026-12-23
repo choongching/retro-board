@@ -6,7 +6,7 @@ Live at **[jomretro.com](https://jomretro.com)**.
 
 ![A JomRetro board during a live retro: three columns of notes with votes, a running timer, and teammates' cursors](docs/images/board.png)
 
-JomRetro is a shared board for team retrospectives. Send your team a link, and everyone adds notes and votes on the same board, live. Joining takes a name and nothing else. Hosts sign in with an email link, so their boards are saved.
+JomRetro is a shared board for team retrospectives. Send your team a link, and everyone adds notes and votes on the same board, live. Teammates join with just a name. Hosts sign in with an email link, and their boards are saved.
 
 ## See it in action
 
@@ -33,7 +33,8 @@ JomRetro is a shared board for team retrospectives. Send your team a link, and e
 ## What you can do
 
 **Anyone with the link**
-- Add, edit, move and vote on notes
+- Add notes, vote, and drag notes between columns
+- Edit or delete your own notes
 - See who's here and where they're pointing
 - Invite more teammates
 
@@ -45,66 +46,51 @@ JomRetro is a shared board for team retrospectives. Send your team a link, and e
 
 ---
 
-## How it works (UX flows)
+## How it works
 
-### Hopping into someone else's retro
-```
-click invite link → /join/<code>
-  → enter name → /r/<code>
-  → board loads, you're in
-```
-No format choices, no avatar picker — just identity collection. The host already chose the format when they made the board.
+```mermaid
+flowchart TD
+    subgraph host["Host"]
+        H1["Sign in with an email link"] --> H2["Pick a format in My boards"]
+        H2 --> H3["Share the invite link"]
+    end
 
-### Hosting your own
+    subgraph team["Teammates"]
+        T1["Open the host's invite link"] --> T2["Type a name, no account needed"]
+    end
+
+    H3 --> L["Lobby: see who's here"]
+    T2 --> L
+    L -- "Host clicks Start" --> B["Live board: add notes, vote, agree on actions"]
+    B --> S["Saved to the host's My boards"]
+    S --> R["Next retro: look back at last time's notes"]
 ```
-home → "I'm hosting" tab → enter email
-  → magic link in inbox → click → /auth/callback
-  → /r/<new-code>, board ready
-```
-Your board is saved to the database the moment you create it. Close the tab, come back tomorrow, it's still there.
+
+### Joining a retro
+The invite link (`/join/<code>`) asks for a name and nothing else, then opens the retro. The host has already chosen the format. Anyone who joins after the start goes straight to the live board.
+
+### Hosting a retro
+The email link signs you in and opens **My boards**, where you pick a format to create a retro. First-time hosts are asked for a display name. The board is saved as soon as you create it, so you can close the tab and come back tomorrow.
 
 ### Sharing
-Inside the board, click the room-code pill (it carries a share glyph). That copies an invite link (`/join/<code>`) — recipients always see the name prompt before the board, even if they've used JomRetro before.
+Copy the invite link from the lobby, or click the room code at the top of the board. The link always asks for a name first, even if someone has used JomRetro before.
 
-### Recapping a previous session (owner-only)
-```
-inside the new board → click the history icon in the topbar
-  → wide overlay opens with your past retros listed
-  → pick one → snapshot view shows that board's columns side-by-side
-                with cards sorted by votes, anonymized, muted styling
-  → close (or Esc) → back to the live new board
-```
-The recap is **owner-local**. Only you see the modal; participants stay in the live board with no interruption. Useful for the warmup beat: scan last sprint's action items and themes, then start fresh. The recap doesn't change the new board, and nothing carries over by default.
+### Lobby
+Everyone waits in the lobby until the host clicks **Start retro**, then the board opens for the whole room. Early arrivals can see who's here and who they're waiting for. Once started, the board stays live.
 
-### Lobby (pre-session waiting state)
-```
-host creates retro → lobby card with "Who's here" list + Start retro
-participants join via invite link → enter their name
-  → land in the same lobby, see the host's name and a waiting pill
-host clicks Start retro → everyone cross-fades into the live board
-```
-Restores the small "ok everyone, let's start" ritual that real-life retros have. Early arrivals stop wondering whether to post or wait, and hosts get visible confirmation of who's in the room before kickoff. Late joiners after Start drop straight into the live board with no special UI. One-way: once started, the board stays live.
+### Recapping a previous session (hosts only)
+Click the history icon at the top of the board and pick a past retro. It opens read-only over the current board, with notes sorted by votes and no names. Only you see it, and nothing carries over to the new board.
 
-### Icebreaker nudge for silent participants
-```
-join the board → 3 minutes pass with no card from you
-  → AND there are 3+ other participants in the room
-  → AND there are 5+ cards on the board already
-  → icebreaker modal opens just for you, once
-     "Anything from this sprint you want to add?"
-  → type a sentence, pick a column, click "Drop it in"
-  → your answer becomes your first card, broadcasts to everyone
-```
-The modal is **self-only**: other participants never know it appeared, so there's no public shaming. It fires once per tab session and is dismissible via Esc, the X, click-outside, or "Maybe later", with no nag if you don't engage. The trigger only fires when the room is clearly active (others present and posting), so a host opening a fresh board never sees it. The prompt is one of three open-ended questions, picked at random. Each tab session is a fresh chance: refresh resets the one-shot flag.
+### Icebreaker for quiet participants
+If you haven't added a note after 3 minutes, and at least 3 other people and 5 of their notes are on the board, a prompt invites you to write your first one. Only you see it, it appears once per visit, and you can dismiss it.
 
 ### When something goes wrong
-- **Wrong / typo'd room code on submit** → inline error below the field: _"We couldn't find a retro with that code. Double-check it with your teammate."_ The page doesn't navigate, your name input stays put.
-- **Invalid email in the host card** → inline error before any magic link gets sent.
-- **Visiting `/r/<bogus-code>` directly** (bookmark from a deleted retro, broken link) → friendly _"We couldn't find that retro"_ page with the offending code and a "Back home" button. No silent drop into an empty room.
-- **Connection trouble while joining, opening a board, or loading My boards** → a "can't connect" message, never "we couldn't find that retro". Boards and My boards also get a **Try again** button.
-- **A change that didn't save** (card, vote, title, start) → a warning toast for the person who made it: _"Your last change wasn't saved. It may be gone after a refresh."_
-- **Creating, importing, or deleting a retro fails** → you stay on the home page with a message, and can try again.
-- **Successful actions** (copy invite link, export) → toast notification at the bottom of the screen.
+- **Wrong room code:** a message under the field asks you to check the code with your teammate. The name you typed stays put.
+- **Old or broken board link:** a "We couldn't find that retro" page, with a button back to the home page.
+- **Connection trouble:** a message says JomRetro can't be reached, instead of blaming your code. Boards and My boards also get a **Try again** button.
+- **JomRetro is down, or you're offline:** one message says which it is, and clears by itself when the connection is back.
+- **A change didn't save:** the person who made it sees _"Your last change wasn't saved. It may be gone after a refresh."_
+- **Creating, importing or deleting a retro fails:** you stay on the home page with a message, and can try again.
 
 ---
 
@@ -123,45 +109,59 @@ The modal is **self-only**: other participants never know it appeared, so there'
 | Type/build | TypeScript strict + `tsc -b && vite build` |
 
 ### How realtime works
-Every room is a Supabase Realtime channel keyed `retro:<code>`. Card actions broadcast as state patches; the longest-connected tab acts as the source of truth for late joiners. Cursors ride a separate, throttled broadcast. Card mutations also fire-and-forget into the `cards` table when the board has a DB row, so refreshing or closing all tabs doesn't lose anything that saved. If a write fails, the person who made the change gets a warning toast.
+```mermaid
+sequenceDiagram
+    participant You
+    participant Live as Supabase Realtime
+    participant Team as Teammates
+    participant DB as Database
 
-### Why magic links?
-JomRetro is an occasional-use tool — most hosts run a retro weekly or monthly at best. That's the worst cadence for password recall, so we skipped passwords entirely:
+    You->>You: Add a note, shown at once
+    par To the room
+        You->>Live: Send the change
+        Live->>Team: Note appears for everyone
+    and To storage
+        You->>DB: Save the note
+        DB-->>You: Warning if it didn't save
+    end
+```
 
-- **No password tax on returning hosts** — no "forgot password?" flows, no password manager friction, no second-visit drop-off. No password storage also means no breach blast radius.
-- **No OAuth opinion** — Google / GitHub sign-in would have been faster, but locks users into having an account with one of those providers and tells the provider which apps people use. Too much surface area for what should be the smallest auth dependency we can get away with.
-- **Auth is opt-in, not required** — participants get a localStorage profile (name + UUID + auto-derived color) and never sign in. Magic-link auth is only for hosts who want boards to persist across sessions. The "go check your inbox" friction is fine for users who are explicitly opting into an account.
+Every room is a Supabase Realtime channel named `retro:<code>`. Each change is broadcast to the room and saved to the database separately, so the board never waits on a save. Someone who joins late loads the saved board, then gets the current state from whoever has been connected longest. Cursors use their own broadcast, limited to 10 updates a second.
 
-**Tradeoffs we accepted:** slower than OAuth (context-switching to email), reliant on email deliverability (we route through Resend custom SMTP to dodge Supabase's 3–4 emails/hour built-in cap), and no social-graph features like Google avatars (we auto-derive avatar colors from display names instead).
+### Why email links?
+Most hosts run a retro every week or month, which is just long enough to forget a password. So there isn't one.
+
+- **Nothing to remember or reset.** JomRetro never stores passwords, so there are none to leak.
+- **No Google or GitHub account needed.** Those sign-ins are faster, but they require an account with that company and tell it which apps you use.
+- **Only hosts sign in.** Teammates get a name and a colour stored in their own browser.
+
+**The tradeoff:** hosts have to open their inbox, and sign-in depends on the email arriving. Emails go through Resend, because Supabase's built-in sender only allows a few an hour.
 
 ### How auth works
-Sign-in is magic-link only — no passwords. Supabase issues a single-use code, the email link drops you on `/auth/callback`, the client exchanges it for a session, and a Postgres trigger auto-creates a `profiles` row keyed to the auth user. Anonymous participants get a `localStorage` profile with a UUID + display name + auto-derived color; they coexist with real auth identities without any link between them.
+Supabase emails a single-use link that opens `/auth/callback`, where the app exchanges its code for a session. On first sign-in, a Postgres trigger creates a `profiles` row for that user. Display names live in `localStorage` for everyone, along with a random ID and a colour picked from the name. That local profile isn't linked to the signed-in account.
 
 ### How permissions work
-Boards are share-link-trusted: anyone with the code can read, post, vote, edit text, and delete cards. The **owner** of a board (the signed-in creator) gets a few extra controls that other participants don't see in the UI:
+The room code is the key: anyone who has it can open the board and take part. The host, meaning the signed-in person who created the board, gets extra controls.
 
-| Action | Owner | Participant |
+| Action | Host | Teammate |
 |---|---|---|
-| Read all cards | ✅ | ✅ |
-| Add / vote / edit / delete cards | ✅ | ✅ |
-| Drag cards between columns | ✅ | ✅ |
-| See teammates' cursors and presence | ✅ | ✅ |
+| Read all notes, see cursors and who's here | ✅ | ✅ |
+| Add notes, vote, and drag notes between columns | ✅ | ✅ |
+| Edit or delete your own notes | ✅ | ✅ |
 | Copy the invite link | ✅ | ✅ |
-| Rename the board (inline title edit) | ✅ | — |
-| Set / control the session timer | ✅ | — |
-| Export the retro (.md / .json) | ✅ | — |
-| Back arrow → "My boards" | ✅ | — |
-| Recap a previous session | ✅ | — |
-| Delete the board | ✅ | — |
+| Start the retro | ✅ | |
+| Rename or delete the board | ✅ | |
+| Control the timer | ✅ | |
+| Export, or recap a past retro | ✅ | |
 
-The board-level actions (rename, delete) are also enforced by Postgres Row-Level Security on the server, so removing the UI gate wouldn't help anyone bypass them. The other gates (timer, export, back arrow) are UI-only — they affect everyone in the room or are simply only meaningful for the owner. The timer is host-controlled but shared: participants see a read-only countdown while it's running.
+The database enforces the room code, and only lets the host rename, start or delete a board. The other limits are in the app only. In particular, the database lets anyone with the room code change or delete any note, so share it only with people you trust.
 
 ---
 
 ## Known limitations
-- In-column card reorder doesn't persist across reloads (we order by creation time on reload). Cross-column moves do persist.
-- Two users voting on the same card at the exact same instant can race; last write wins on the votes array. Rare in practice.
-- The session timer is broadcast-only (not written to the database). It survives late joiners via the same state-sync as the rest of the live board, but resets if the room fully empties, the same ephemeral model as cards.
+- The order of notes within a column isn't saved, so it resets on reload. Moves between columns are saved.
+- If two people vote on the same note at the same instant, one vote can be lost.
+- The timer isn't saved. People who join late still see it, but it resets if everyone leaves.
 
 ---
 
@@ -291,7 +291,7 @@ Create `.env.local`:
 
 ```
 VITE_SUPABASE_URL=https://<your-project>.supabase.co
-VITE_SUPABASE_ANON_KEY=<anon JWT — Legacy anon tab in Supabase API Keys>
+VITE_SUPABASE_ANON_KEY=<anon JWT, from the Legacy anon tab in Supabase API Keys>
 ```
 
 The Realtime WebSocket needs the **legacy** `anon` JWT (`eyJ...`), not the newer `sb_publishable_*` keys.
@@ -310,9 +310,9 @@ Vercel auto-deploys on push to `main`. SPA routing fallback is in `vercel.json`.
 
 Migrations live in `supabase/migrations/` and have already been applied to the live project. Schema:
 
-- `profiles` — auth users, auto-populated by trigger
-- `boards` — `code`, `title`, `format`, `owner_id`, `last_active_at`
-- `cards` — `board_id`, `col`, `text`, `author_id`, `author_name`, `votes[]`, `created_at`
+- `profiles`: signed-in hosts, filled in by a trigger
+- `boards`: `code`, `title`, `format`, `owner_id`, `created_at`, `last_active_at`, `started_at`
+- `cards`: `board_id`, `col`, `text`, `author_id`, `author_name`, `votes[]`, `created_at`
 
 Row-Level Security: boards and cards are reachable only by the board's owner or by requests that carry its room code in an `x-room-code` header (sent by `src/lib/boardsApi.ts`). With the code, anyone can read the board and add, edit, or delete its cards. Board updates and deletes are owner-only, and `profiles` rows (which hold emails) are readable only by their owner. See `supabase/migrations/0002_rls_policies.sql`, `0006_restrict_profiles_access.sql`, and `0007_require_room_code.sql` for the exact policies.
 
@@ -322,36 +322,33 @@ Row-Level Security: boards and cards are reachable only by the board's owner or 
 src/
   main.tsx, App.tsx, styles.css, data.ts, icons.tsx
   lib/
-    supabase.ts          # Supabase client
-    auth.tsx             # AuthProvider + useAuth (session, signIn, signOut)
-    profile.ts           # localStorage anonymous profile
-    roomCode.ts          # room code generation + format check
-    useRetroChannel.ts   # the room hook — broadcast / presence / DB write-through
-    boardsApi.ts         # CRUD on boards + cards
-    retroExport.ts       # JSON export/import schema
-    time.ts              # relativeTime helper (shared by Home + RecapModal)
-    icebreakerQuestions.ts # universal open-ended prompts + randomizer
-    useIcebreakerTrigger.ts # hook that watches dwell time / room state / own posts
+    supabase.ts             # Supabase client
+    auth.tsx, authError.ts  # session, sign in and out, readable sign-in errors
+    boardsApi.ts            # reads and writes for boards and cards
+    useRetroChannel.ts      # the live room: broadcast, presence, saving
+    serviceStatus.ts        # "JomRetro is down" or "you're offline" message
+    profile.ts, roomCode.ts # local name and colour, room codes
+    retroExport.ts          # JSON export and import
+    timer.ts, useTimebox.ts # shared timer
+    icebreakerQuestions.ts, useIcebreakerTrigger.ts
+    voteDelight.ts          # vote animations
+    time.ts                 # "14d ago" labels
   screens/
-    Home.tsx             # split-action landing for anonymous, board list for signed-in
-    Join.tsx             # name + code (invite-link participants)
-    SignIn.tsx           # magic-link form (fallback)
-    AuthCallback.tsx     # exchanges ?code= for a session
-    Board.tsx            # main retro screen
-  components/
-    BoardTopbar, BoardSurface, ColumnsSurface, Column,
-    SailboatSurface, SailboatZone, StickyCard, Composer,
-    PresenceCursors, PresenceStack, ProfilePill, UserMenu,
-    RetroWordmark, FormatGlyph,
-    RecapModal, IcebreakerModal
-supabase/
-  migrations/            # init schema, RLS, RPC revokes, RLS relax, profiles lockdown, room-code checks
-public/
-  favicon.svg            # branded blue circle (matches the wordmark dot)
-  og-image.png           # 1200x630 share preview (used by OG / Twitter Card meta)
-email-templates/
-  magic-link.html        # Supabase magic-link template, source of truth
-  magic-link-preview.html # local preview with a sample URL filled in
+    Landing.tsx             # home page when signed out: join or host
+    Home.tsx                # My boards, when signed in
+    Join.tsx                # name and room code, from an invite link
+    SignIn.tsx              # email sign-in page
+    AuthCallback.tsx        # finishes sign-in from the email link
+    Board.tsx               # lobby and live board
+    TimerPreview.tsx        # timer design gallery
+  components/               # lobby, board, notes, cursors, timer and dialogs
+api/
+  keep-alive.ts             # daily job that keeps Supabase active
+supabase/migrations/        # database tables and access rules
+email-templates/            # sign-in email, and a preview of it
+docs/images/                # pictures in this README
+public/                     # favicon and share preview
+styleguide.html             # design system page
 ```
 
 ## Design system
@@ -360,11 +357,11 @@ The UI composes from a small set of reusable primitives. Prefer these over one-o
 
 A live, browsable reference of the whole system (tokens, type scale, and every component) is published at **[jomretro.com/styleguide.html](https://jomretro.com/styleguide.html)** (source: `styleguide.html`, a second Vite entry). It links `src/styles.css` directly, so it always reflects the current production styles.
 
-**Icons** — `src/icons.tsx` is the single source. Every glyph is a 24×24, `currentColor`, stroke-1.6, round-cap outline so the set reads as one family. Render with `<Icon name="..." size={…} />`. Multi-colour brand illustrations (`FormatGlyph`, the sailboat scene) and the `CursorArrow` shape are deliberately separate — they are not icons.
+**Icons:** `src/icons.tsx` is the single source. Every glyph is a 24×24, `currentColor`, stroke-1.6, round-cap outline so the set reads as one family. Render with `<Icon name="..." size={…} />`. Multi-colour brand illustrations (`FormatGlyph`, the sailboat scene) and the `CursorArrow` shape are deliberately separate: they are not icons.
 
-**Radius** — a tokenised scale: `--radius-sm` (6px, chips and menu rows), `--radius` (8px, inputs and small surfaces), `--radius-lg` (12px, cards, popovers, modals), `--radius-pill` (999px, buttons). Don't hardcode radii.
+**Radius:** a tokenised scale: `--radius-sm` (6px, chips and menu rows), `--radius` (8px, inputs and small surfaces), `--radius-lg` (12px, cards, popovers, modals), `--radius-pill` (999px, buttons). Don't hardcode radii.
 
-**Buttons** — one system, `.btn`:
+**Buttons:** one system, `.btn`:
 
 ```
 Variants:  (default surface) · .primary · .accent · .danger · .ghost
@@ -376,15 +373,15 @@ States:    :hover · :active · :focus-visible · :disabled   (built in)
 
 Buttons are pill-shaped; never give a button a rectangular radius. Destructive actions use `.danger` (the `--color-danger` token, shared with inline error text).
 
-**Menu items** — dropdown/popover rows use `.menu-item` (full-width, left-aligned, `radius-sm`), optionally `.danger`. These are list rows, not buttons.
+**Menu items:** dropdown/popover rows use `.menu-item` (full-width, left-aligned, `radius-sm`), optionally `.danger`. These are list rows, not buttons.
 
-**Cards / popovers** — use `.surface` (border + `radius-lg` + `--shadow-sm`). Layout-only classes (e.g. `.lobby-card`) sit on top of it; they never re-declare the surface treatment.
+**Cards / popovers:** use `.surface` (border + `radius-lg` + `--shadow-sm`). Layout-only classes (e.g. `.lobby-card`) sit on top of it; they never re-declare the surface treatment.
 
-**Text links** — inline link-style actions use `.quiet-link`.
+**Text links:** inline link-style actions use `.quiet-link`.
 
 ## Toast notifications
 
-Notifications use [sonner](https://sonner.emilkowal.ski/) — small, themeable, no per-screen state plumbing. The single `<Toaster />` mount in `App.tsx` is themed via inline `toastOptions.style` mapped to our existing tokens (`--color-text` background, `--color-bg` text, `--shadow-lg`).
+Notifications use [sonner](https://sonner.emilkowal.ski/): small, themeable, no per-screen state plumbing. The single `<Toaster />` mount in `App.tsx` is themed via inline `toastOptions.style` mapped to our existing tokens (`--color-text` background, `--color-bg` text, `--shadow-lg`).
 
 ```ts
 import { toast } from 'sonner';
@@ -405,7 +402,7 @@ toast.promise(saveBoard(), {                // async with all three states
 - 200 concurrent Realtime connections
 - 2M Realtime messages / month
 
-The cursor broadcast is the only meaningful cost vector. If monthly messages approach ~1.5M, raise the cursor throttle in `src/components/CursorPublisher.tsx` from 100ms to 200ms — halves volume, still smooth.
+The cursor broadcast is the only meaningful cost vector. If monthly messages approach ~1.5M, raise the cursor throttle in `src/components/CursorPublisher.tsx` from 100ms to 200ms. That halves the volume and still looks smooth.
 
 ### Paused projects
 Supabase pauses free-tier projects that go unused. While paused, the site loads but sign-in, joining, and boards all fail, and the project's hostname may stop resolving. Restore it from the Supabase dashboard; data and keys were intact when this happened in December 2026.
