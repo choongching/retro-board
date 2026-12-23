@@ -4,37 +4,40 @@
 
 Live at **[jomretro.com](https://jomretro.com)**.
 
-JomRetro is a multiplayer retrospective board. Open a room, share a code or invite link with your team, and run a retro together in real time. No accounts to join, no software to install. Hosts who want to save and revisit their boards can sign in with a magic link.
+![A JomRetro board during a live retro: three columns of notes with votes, a running timer, and teammates' cursors](docs/images/board.png)
 
----
+JomRetro is a shared board for team retrospectives. Send your team a link, and everyone adds notes and votes on the same board, live. Joining takes a name and nothing else. Hosts sign in with an email link, so their boards are saved.
+
+## See it in action
+
+**Everyone works on the board at once.** Notes, votes and cursors show up as they happen.
+
+![Animation: cursors move around the board while teammates add notes and votes](docs/images/board-live.gif)
+
+**Start together.** The lobby shows who has arrived, and the board opens for everyone when the host clicks Start.
+
+<img src="docs/images/lobby.png" width="640" alt="The lobby: six people in the room, with a Start retro button for the host">
+
+**Try a different format.** Choose Went Well / To Improve / Action Items, Start / Stop / Continue, or Sailboat.
+
+![The Sailboat format: notes grouped under Destination, Wind, Shark and Anchor around a drawing of a boat](docs/images/sailboat.png)
+
+**Pick up where you left off.** Hosts can open a past retro without leaving the current one, to check on last time's action items.
+
+![The recap window showing the previous retro's notes over the current board](docs/images/recap.png)
 
 ## What you can do
 
-### As a participant (no account)
-- Open a teammate's invite link
-- Type your name → you're in (the code is checked against the database first; bogus codes get a friendly inline error instead of dropping you into an empty room)
-- Add cards, vote on cards, drag them between columns
-- See teammates' cursors and avatars in real time
-- Copy the invite link to pull in more teammates
+**Anyone with the link**
+- Add, edit, move and vote on notes
+- See who's here and where they're pointing
+- Invite more teammates
 
-### As a host (free, magic-link sign-in)
-- Create persistent retros that survive a refresh
-- Pick from three formats: **Went Well / To Improve / Actions**, **Start / Stop / Continue**, **Sailboat**
-- Rename boards inline (only you can edit yours)
-- See all your past retros in **My boards**, click into any to reopen
-- Copy a clean invite link (`/join/<code>`) so participants always land on the name prompt before the board loads
-- Delete boards (cards cascade)
-- Import a JSON export to start a new retro from a saved one
-- Export the retro as Markdown or JSON
-- Jump back to **My boards** with the back arrow in the topbar
-- **Recap a previous session** inside the new board: pull up a read-only snapshot of any past retro and review action items before kicking off the next one
-
-### Live for everyone
-- Real-time card sync across every connected tab
-- Real-time cursor positions, with a **HOST** chip next to the facilitator's cursor and lobby chip so the room knows who's running things
-- Real-time avatar presence
-- **Lobby** before the live board: host sees who's arrived, others see who's here and "Waiting for {host} to start" until the host clicks Start
-- **Icebreaker nudge** for anyone who's been silent in a busy room. After about 3 minutes with at least 3 others present and 5 cards already on the board, a one-time, self-only modal opens with a friendly open-ended prompt. Type a sentence, pick a column, and your answer becomes your first card.
+**Hosts** (free, sign in by email)
+- Save boards and reopen them from **My boards**
+- Run a shared timer that everyone can see
+- Look back at a past retro from inside the new one
+- Export to Markdown or JSON, and start a new retro from a JSON export
 
 ---
 
@@ -151,33 +154,8 @@ The board-level actions (rename, delete) are also enforced by Postgres Row-Level
 
 ---
 
-## Features at a glance
-
-- ✓ Real-time multiplayer (cards, cursors, avatars)
-- ✓ Three retro formats out of the box
-- ✓ Inline-editable board titles (creator only)
-- ✓ Markdown + JSON export
-- ✓ JSON import (start a fresh board from a previous one)
-- ✓ Persistent boards for signed-in creators
-- ✓ "My boards" history with delete
-- ✓ **Lobby**: host-controlled pre-session waiting state with a participant list and Start button
-- ✓ **HOST badge** on cursors and lobby chips so the facilitator is visually identifiable
-- ✓ **Expandable note editor**: auto-grows up to 12 lines inline, then promotes to a full modal editor for long-form notes. Cmd+Enter to submit.
-- ✓ **Per-column scroll** with sticky headers and Add CTA, so context and the action stay visible no matter how long the column gets
-- ✓ **Warm empty states** on every column with an inviting "Drop the first note" CTA
-- ✓ **Recap modal**: owners can pull up a read-only snapshot of any past retro inside the new board to review action items before kicking off
-- ✓ **Icebreaker nudge**: a one-shot, self-only modal that invites silent participants to drop their first card with an open-ended prompt, never visible to others
-- ✓ **Session timer**: a host-driven timebox in the topbar (seven-segment readout) with arm-then-Start, duration presets + custom, pause/extend/restart, green-to-red urgency, and chimes. Participants see a live read-only countdown.
-- ✓ Copy-invite-link with name-collection guarantee
-- ✓ Inline form validation everywhere (empty fields, bad email format, room code shape)
-- ✓ DB-backed code lookup before joining — no more landing in phantom rooms
-- ✓ Friendly "Board not found" page for stale links
-- ✓ Toast notifications via sonner for every confirmation action
-- ✓ Light, design-tokenised UI consistent across signed-in and anonymous flows
-
-### Known limitations
+## Known limitations
 - In-column card reorder doesn't persist across reloads (we order by creation time on reload). Cross-column moves do persist.
-- Anonymous-created boards stay ephemeral by design — sign in to host saved retros.
 - Two users voting on the same card at the exact same instant can race; last write wins on the votes array. Rare in practice.
 - The session timer is broadcast-only (not written to the database). It survives late joiners via the same state-sync as the rest of the live board, but resets if the room fully empties, the same ephemeral model as cards.
 
@@ -188,6 +166,9 @@ The board-level actions (rename, delete) are also enforced by Postgres Row-Level
 A light changelog of notable changes. For everything else, see the [commit history](https://github.com/choongching/retro-board/commits/main).
 
 ### December 2026
+- **Sailboat notes no longer cover the headings.** Notes now start below each zone's title and hint.
+  - _Why:_ The hints wrap to two lines, and the notes were placed as if they took one.
+  - _UX value:_ Every heading and hint is readable once a zone has notes in it.
 - **Room codes are checked by the database, and are harder to guess.** Boards and cards can only be reached by the host or with that board's room code (migration `0007`). New boards get longer codes, like `K7MPX-4RTWH`; existing codes and links keep working.
   - _Why:_ The code is the key to a retro, so the database should check it, not just the app.
   - _UX value:_ What your team writes stays with the people you share the link with. Joining works the same as before.
@@ -414,7 +395,7 @@ toast.promise(saveBoard(), {                // async with all three states
 - 200 concurrent Realtime connections
 - 2M Realtime messages / month
 
-The cursor broadcast is the only meaningful cost vector. If monthly messages approach ~1.5M, raise the cursor throttle in `src/screens/Board.tsx` from 100ms to 200ms — halves volume, still smooth.
+The cursor broadcast is the only meaningful cost vector. If monthly messages approach ~1.5M, raise the cursor throttle in `src/components/CursorPublisher.tsx` from 100ms to 200ms — halves volume, still smooth.
 
 ### Paused projects
 Supabase pauses free-tier projects that go unused. While paused, the site loads but sign-in, joining, and boards all fail, and the project's hostname may stop resolving. Restore it from the Supabase dashboard; data and keys were intact when this happened in December 2026.
