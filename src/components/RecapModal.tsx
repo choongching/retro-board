@@ -22,7 +22,7 @@ export function RecapModal({
   currentBoardId: string | null;
 }) {
   const [state, setState] = useState<State>({ kind: 'picker' });
-  const [boards, setBoards] = useState<Board[] | null>(null);
+  const [boards, setBoards] = useState<Board[] | 'error' | null>(null);
   const [cardsCache, setCardsCache] = useState<Record<string, CardsCacheValue>>({});
 
   useEffect(() => {
@@ -31,6 +31,8 @@ export function RecapModal({
     getMyBoards(ownerId).then((rows) => {
       if (cancelled) return;
       setBoards(rows.filter((b) => b.id !== currentBoardId));
+    }).catch(() => {
+      if (!cancelled) setBoards('error');
     });
     return () => { cancelled = true; };
   }, [open, ownerId, currentBoardId]);
@@ -50,7 +52,7 @@ export function RecapModal({
   }, [state, cardsCache]);
 
   const selectedBoard = useMemo(() => {
-    if (state.kind !== 'snapshot') return null;
+    if (state.kind !== 'snapshot' || boards === 'error') return null;
     return boards?.find((b) => b.id === state.boardId) ?? null;
   }, [state, boards]);
 
@@ -152,11 +154,18 @@ export function RecapModal({
 function PickerView({
   boards, onPick,
 }: {
-  boards: Board[] | null;
+  boards: Board[] | 'error' | null;
   onPick: (boardId: string) => void;
 }) {
   if (boards === null) {
     return <div className="muted" style={{ textAlign: 'center', padding: 48 }}>Loading…</div>;
+  }
+  if (boards === 'error') {
+    return (
+      <div className="muted" style={{ textAlign: 'center', padding: 48 }}>
+        We couldn't load your past retros. Close this and try again.
+      </div>
+    );
   }
   if (boards.length === 0) {
     return (

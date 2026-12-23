@@ -94,6 +94,9 @@ The modal is **self-only**: other participants never know it appeared, so there'
 - **Wrong / typo'd room code on submit** → inline error below the field: _"We couldn't find a retro with that code. Double-check it with your teammate."_ The page doesn't navigate, your name input stays put.
 - **Invalid email in the host card** → inline error before any magic link gets sent.
 - **Visiting `/r/<bogus-code>` directly** (bookmark from a deleted retro, broken link) → friendly _"We couldn't find that retro"_ page with the offending code and a "Back home" button. No silent drop into an empty room.
+- **Connection trouble while joining, opening a board, or loading My boards** → a "can't connect" message, never "we couldn't find that retro". Boards and My boards also get a **Try again** button.
+- **A change that didn't save** (card, vote, title, start) → a warning toast for the person who made it: _"Your last change wasn't saved. It may be gone after a refresh."_
+- **Creating, importing, or deleting a retro fails** → you stay on the home page with a message, and can try again.
 - **Successful actions** (copy invite link, export) → toast notification at the bottom of the screen.
 
 ---
@@ -113,7 +116,7 @@ The modal is **self-only**: other participants never know it appeared, so there'
 | Type/build | TypeScript strict + `tsc -b && vite build` |
 
 ### How realtime works
-Every room is a Supabase Realtime channel keyed `retro:<code>`. Card actions broadcast as state patches; the longest-connected tab acts as the source of truth for late joiners. Cursors ride a separate, throttled broadcast. Card mutations also fire-and-forget into the `cards` table when the board has a DB row, so refreshing or closing all tabs doesn't lose anything.
+Every room is a Supabase Realtime channel keyed `retro:<code>`. Card actions broadcast as state patches; the longest-connected tab acts as the source of truth for late joiners. Cursors ride a separate, throttled broadcast. Card mutations also fire-and-forget into the `cards` table when the board has a DB row, so refreshing or closing all tabs doesn't lose anything that saved. If a write fails, the person who made the change gets a warning toast.
 
 ### Why magic links?
 JomRetro is an occasional-use tool — most hosts run a retro weekly or monthly at best. That's the worst cadence for password recall, so we skipped passwords entirely:
@@ -183,6 +186,17 @@ The board-level actions (rename, delete) are also enforced by Postgres Row-Level
 ## Recently shipped
 
 A light changelog of notable changes. For everything else, see the [commit history](https://github.com/choongching/retro-board/commits/main).
+
+### December 2026
+- **Clear messages when something fails.** Connection problems now say so, with a **Try again** button on boards and My boards. Changes that don't save show a warning instead of failing silently.
+  - _Why:_ A lost connection was reported as "We couldn't find a retro with that code", and a failed save looked exactly like a successful one.
+  - _UX value:_ You know whether to check the code, retry, or hold on to your note before refreshing.
+- **One click, one retro.** **New retro** shows "Creating…" and ignores extra clicks, and boards show "Opening your retro…" instead of a blank page while they load.
+  - _Why:_ On a slow request nothing visibly happened, so clicking again created duplicate boards.
+  - _UX value:_ Immediate feedback, and no stray empty boards in My boards.
+- **Tighter privacy for host profiles.** Profile rows, which hold host emails, are now readable only by their owner (migration `0006`).
+  - _Why:_ The app never needed to read them publicly.
+  - _UX value:_ Hosts' emails stay private. Nothing changes in how you sign in or share.
 
 ### June 2026
 - **Delightful upvotes.** Upvoting a card now has a personal, only-you-see-it celebration: the chip springs with a pop, the count rolls up, a "+1" floats off it, and a small burst fires from the chip, picked at random each click from a rotating set (hearts, warm confetti, gold sparkle-stars, column-aware emoji, an upward fountain, and an emoji pop), never repeating the one just shown. Crossing 10 / 25 / 50 votes on a card upgrades to a bigger two-stage celebration. Everything is client-side only (nothing is broadcast, the room still just sees the count), fires on vote-on only, and fully respects `prefers-reduced-motion`.
@@ -397,6 +411,14 @@ toast.promise(saveBoard(), {                // async with all three states
 - 2M Realtime messages / month
 
 The cursor broadcast is the only meaningful cost vector. If monthly messages approach ~1.5M, raise the cursor throttle in `src/screens/Board.tsx` from 100ms to 200ms — halves volume, still smooth.
+
+### Paused projects
+Supabase pauses free-tier projects that go unused. While paused, the site loads but sign-in, joining, and boards all fail, and the project's hostname may stop resolving. Restore it from the Supabase dashboard; data and keys were intact when this happened in December 2026.
+
+### Auth redirect URLs
+Set in Supabase → Authentication → URL Configuration. A stray space in the Site URL breaks magic links.
+- **Site URL:** `https://www.jomretro.com` (the bare domain redirects to `www`)
+- **Redirect URLs:** `/auth/callback` on `https://www.jomretro.com`, `https://jomretro.com`, and `http://localhost:5173`. End each with `**` so links carrying a `?next=` path also match.
 
 ### Custom SMTP
 Magic-link emails go via **Resend** (configured in Supabase → Authentication → Emails → SMTP Settings) to dodge the built-in 3-4/hour rate limit.

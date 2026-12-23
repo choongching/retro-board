@@ -5,7 +5,7 @@ import { Icon } from '../icons';
 import { CursorArrow } from '../components/CursorArrow';
 import { RetroWordmark } from '../components/RetroWordmark';
 import { useAuth } from '../lib/auth';
-import { getBoardByCode } from '../lib/boardsApi';
+import { CONNECTION_ERROR, getBoardByCode } from '../lib/boardsApi';
 import { loadProfile, saveProfile } from '../lib/profile';
 import { colorForName } from '../data';
 
@@ -98,8 +98,15 @@ function SignInPanel() {
     const trimmedName = joinName.trim();
     const code = joinCode.trim().toUpperCase();
     setJoinSubmitting(true);
-    const board = await getBoardByCode(code);
-    setJoinSubmitting(false);
+    let board;
+    try {
+      board = await getBoardByCode(code);
+    } catch {
+      setJoinCodeError(CONNECTION_ERROR);
+      return;
+    } finally {
+      setJoinSubmitting(false);
+    }
     if (!board) {
       setJoinCodeError("We couldn't find a retro with that code. Double-check it with your teammate.");
       return;
