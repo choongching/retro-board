@@ -21,6 +21,7 @@ src/
     supabase.ts             # Supabase client
     AuthProvider.tsx, auth.ts # session, sign in and out
     authError.ts            # readable sign-in errors
+    safeNext.ts             # where to go after signing in
     boardsApi.ts            # reads and writes for boards and cards
     useRetroChannel.ts      # the live room: broadcast, presence, saving
     serviceStatus.ts        # "JomRetro is down" or "you're offline" message

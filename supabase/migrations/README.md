@@ -4,8 +4,8 @@ Numbered SQL files applied in order. Apply manually via **Supabase Dashboard →
 
 ## Apply order
 
-1. `0001_init_schema.sql` — tables (profiles, boards, cards) + auto-profile trigger
-2. `0002_rls_policies.sql` — Row-Level Security policies. Apply AFTER 0001.
+1. `0001_init_schema.sql`: tables (profiles, boards, cards) + auto-profile trigger
+2. `0002_rls_policies.sql`: Row-Level Security policies. Apply AFTER 0001.
 3. `0003_security_revoke_handle_new_user_rpc.sql`: blocks direct calls to the sign-up trigger function
 4. `0004_relax_cards_delete.sql`: lets anyone delete cards (share-link model)
 5. `0005_boards_started_at.sql`: adds the lobby state
