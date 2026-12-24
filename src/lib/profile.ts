@@ -1,7 +1,5 @@
 const KEY = 'retro.profile.v1';
 
-export const COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
-
 export type Profile = { id: string; name: string; color: string };
 
 export function loadProfile(): Profile | null {
